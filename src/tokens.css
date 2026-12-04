@@ -35,39 +35,45 @@
 @property --container-max     { syntax: "<length>"; inherits: true; initial-value: 1064px; }
 @property --container-padding { syntax: "<length>"; inherits: true; initial-value: 16px; }
 
-/* --- Поверхности ---------------------------------------------------------- */
+/* --- Поверхности, текст, полупрозрачные ступени --------------------------- */
 /*
- * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText), а не тема.
- * Без theme.css и без токенов приложения компонент берёт нативный фон ОС и сам
- * адаптируется под светлую/тёмную систему. Слоистости (приподнятый 200 над 100)
- * тут нет: все поверхности = Canvas. Разницу слоёв и канонический тёмный вид
- * даёт theme.css, перебивая эти дефолты.
+ * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText): без theme.css
+ * компонент берёт нативный фон/текст ОС и сам следит за color-scheme (светлая/
+ * тёмная система, и ручное color-scheme на :root потребителя).
  *
- * Простые системные ключевые слова, без color-mix: минификатор сборки
- * (lightningcss) не разбирает color-mix() c системными цветами в initial-value.
- * Полноценные (полупрозрачные, слоистые) версии живут в theme.css.
+ * ВАЖНО: эти токены объявлены обычным :root в @layer, а НЕ через @property.
+ * Зарегистрированное @property { syntax: "<color>" } ЗАПЕКАЕТ системный цвет
+ * в фиксированный rgb при вычислении — и он перестаёт реагировать на
+ * color-scheme (проверено в Chromium). Обычное объявление сохраняет динамику.
+ * @layer нужен, чтобы :root потребителя и theme.css (оба неслоёные) перебивали
+ * дефолт независимо от порядка импорта.
+ *
+ * Слоистости (приподнятый 200 над страницей) без темы нет — все поверхности
+ * = Canvas; разницу слоёв и канонический тёмный вид даёт theme.css.
  */
-@property --base-color     { syntax: "<color>"; inherits: true; initial-value: Canvas; }
-@property --base-color-200 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
-@property --base-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --base-color-500 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
+@layer components {
+    :root {
+        --base-color: Canvas;
+        --base-color-200: Canvas;
+        --base-color-300: GrayText;
+        --base-color-500: Canvas;
 
-/* --- Текст ---------------------------------------------------------------- */
-/* CanvasText — системный текст; -300/-400 (вторичный/приглушённый) → GrayText. */
-@property --contrast-color     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-100 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-200 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-color-400 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-/* contrast-color-500 — тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности). */
-@property --contrast-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
+        --contrast-color: CanvasText;
+        --contrast-color-100: CanvasText;
+        --contrast-color-200: CanvasText;
+        --contrast-color-300: GrayText;
+        --contrast-color-400: GrayText;
+        /* тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности) */
+        --contrast-color-500: hsl(0, 0%, 10%);
 
-/* Полупрозрачных ступеней без color-mix не выразить — системный плоский фолбэк. */
-@property --contrast-alpha-60 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-40 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-20 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-10 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --border-strong     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
+        /* полупрозрачных ступеней без color-mix не выразить — плоский системный фолбэк */
+        --contrast-alpha-60: GrayText;
+        --contrast-alpha-40: GrayText;
+        --contrast-alpha-20: GrayText;
+        --contrast-alpha-10: GrayText;
+        --border-strong: CanvasText;
+    }
+}
 
 /* --- Семантика ------------------------------------------------------------ */
 @property --accent-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }

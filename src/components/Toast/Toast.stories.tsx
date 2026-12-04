@@ -13,7 +13,7 @@ const meta = {
             options: ['TOP_START', 'TOP_CENTER', 'TOP_END', 'BOTTOM_START', 'BOTTOM_CENTER', 'BOTTOM_END'],
         },
     },
-    args: {position: 'BOTTOM_END', duration: 5000},
+    args: {position: 'BOTTOM_END', duration: 5000, label: 'Уведомления', closeLabel: 'Закрыть'},
     parameters: {
         docs: {description: {component: `\`Toast\` — это ОБЛАСТЬ, а не одна плашка: монтируется один раз, ничего не рисует
 на месте и держит очередь сам. Сколько раз позвали \`show\`, столько и сообщений.

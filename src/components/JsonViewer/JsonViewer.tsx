@@ -42,38 +42,16 @@
 /* -------------------------------------------------------------------------- */
 
 import {useId, useState} from 'react';
-import type {JsonValue, JsonViewerLabels, JsonViewerProps} from './JsonViewer.interface.ts';
+import type {JsonValue, JsonViewerProps} from './JsonViewer.interface.ts';
 import styles from './JsonViewer.module.css';
-
-const LABELS: JsonViewerLabels = {
-    expand: 'Раскрыть всё',
-    collapse: 'Свернуть всё',
-    copy: 'Копировать',
-    copied: 'Скопировано',
-};
-
-/** Сколько элементов внутри: «1 поле», «3 поля», «12 полей», «40 шт.». */
-function amount(length: number, kind: 'object' | 'array') {
-    if (kind === 'array') return `${length} шт.`;
-
-    const tens = length % 100;
-    const ones = length % 10;
-    /* Второй десяток — исключение целиком: 11…14 всегда «полей». */
-    const word = tens >= 11 && tens <= 14 ? 'полей'
-        : ones === 1 ? 'поле'
-            : ones >= 2 && ones <= 4 ? 'поля'
-                : 'полей';
-
-    return `${length} ${word}`;
-}
 
 function JsonViewer({
                         value,
                         defaultDepth = 1,
                         toolbar = true,
                         lazy = true,
-                        labels,
-                        count = amount,
+                        labels: words,
+                        count,
                         className = '',
                         ...props
                     }: JsonViewerProps) {
@@ -90,7 +68,6 @@ function JsonViewer({
     const [copied, setCopied] = useState(false);
     const id = useId();
 
-    const words = {...LABELS, ...labels};
     const classes = [styles.viewer, className].filter(Boolean).join(' ');
 
     return (

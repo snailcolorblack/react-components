@@ -89,7 +89,6 @@ import type {RangeMark, RangePairProps, RangeProps, RangeSingleProps} from './Ra
 import field from '../Field/Field.module.css';
 import styles from './Range.module.css';
 
-const THUMBS = ['от', 'до'] as const;
 /* Клавиши, которые при snap ведут не на шаг, а к соседней точке. */
 const STEP_KEYS: Record<string, number> = {
     ArrowRight: 1, ArrowUp: 1, PageUp: 1,
@@ -107,7 +106,7 @@ function Range({
                    disabled = false,
                    error,
                    format,
-                   thumbs = THUMBS,
+                   thumbLabels,
                    minDifference = 0,
                    value,
                    defaultValue,
@@ -178,7 +177,7 @@ function Range({
 
                 {/* Имена шариков. Имя каждого поля собирается из подписи
                     и этого слова сразу — aria-labelledby принимает список. */}
-                {pair && thumbs.map((thumb, index) => (
+                {pair && thumbLabels?.map((thumb, index) => (
                     <span key={index} id={`${id}-thumb-${index}`} className={field.srOnly}>{thumb}</span>
                 ))}
 

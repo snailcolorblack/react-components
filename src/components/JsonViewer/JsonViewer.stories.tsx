@@ -1,6 +1,22 @@
 import {JsonViewer} from './JsonViewer';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 
+/* Демо-локаль: подписи кнопок и русская плюрализация счётчика. */
+const LABELS = {expand: 'Раскрыть всё', collapse: 'Свернуть всё', copy: 'Копировать', copied: 'Скопировано'};
+
+function amount(length: number, kind: 'object' | 'array') {
+    if (kind === 'array') return `${length} шт.`;
+
+    const tens = length % 100;
+    const ones = length % 10;
+    const word = tens >= 11 && tens <= 14 ? 'полей'
+        : ones === 1 ? 'поле'
+            : ones >= 2 && ones <= 4 ? 'поля'
+                : 'полей';
+
+    return `${length} ${word}`;
+}
+
 const ANSWER = {
     name: 'Рубль',
     code: 643,
@@ -27,6 +43,7 @@ const BIG = {
 const meta = {
     title: 'Данные/JsonViewer',
     component: JsonViewer,
+    args: {labels: LABELS, count: amount},
     decorators: [
         Story => (
             <div style={{inlineSize: 'min(44rem, calc(100vw - 4rem))'}}>

@@ -1,11 +1,30 @@
 {
   "name": "react-components",
-  "private": true,
-  "version": "0.0.0",
+  "private": false,
+  "version": "0.1.0",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "prepare": "npm run build",
+    "build": "vite build --config vite.lib.config.ts && node scripts/fix-dts-ext.mjs && rollup -c rollup.dts.config.mjs && mv dist/index.bundled.d.ts dist/index.d.ts && cat src/types/invoker.d.ts >> dist/index.d.ts && rm -rf dist/components dist/types && cp src/theme.css dist/theme.css",
+    "build:demo": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
@@ -16,12 +35,13 @@
     "test-storybook": "test-storybook",
     "test-storybook:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"npm run build-storybook --quiet && npx http-server storybook-static --port 6006 --silent\" \"wait-on tcp:6006 && npm run test-storybook\""
   },
-  "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@microsoft/api-extractor": "^7.60.2",
     "@storybook/addon-a11y": "^10.6.5",
     "@storybook/addon-docs": "^10.6.5",
     "@storybook/react-vite": "^10.6.5",
@@ -43,10 +63,14 @@
     "globals": "^16.5.0",
     "http-server": "^14.1.1",
     "jsdom": "^30.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "rollup-plugin-dts": "^6.5.1",
     "storybook": "^10.6.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
     "vite": "^8.3.4",
+    "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.0.4",
     "wait-on": "^9.5.1"
   },

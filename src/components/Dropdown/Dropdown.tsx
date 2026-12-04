@@ -211,9 +211,9 @@ function Dropdown({
         const separator = <div role="separator" className={styles.separator}/>;
         const content = (
             <>
-                {item.iconStart && <span className={styles.icon} aria-hidden="true">{item.iconStart}</span>}
+                {item.startIcon && <span className={styles.icon} aria-hidden="true">{item.startIcon}</span>}
                 <span className={styles.label}>{item.label}</span>
-                {item.iconEnd && <span className={styles.icon} aria-hidden="true">{item.iconEnd}</span>}
+                {item.endIcon && <span className={styles.icon} aria-hidden="true">{item.endIcon}</span>}
             </>
         );
 

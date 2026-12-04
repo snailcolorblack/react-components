@@ -1,4 +1,4 @@
-// Popover.interfave.ts
+// Popover.interface.ts
 import type {ComponentPropsWithRef} from 'react';
 
 /**

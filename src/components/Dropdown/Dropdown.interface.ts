@@ -1,7 +1,7 @@
 // Dropdown.interface.ts
 import type {ButtonHTMLAttributes, CSSProperties, MouseEvent, ReactElement, ReactNode} from 'react';
 import type {ButtonProps} from '../Button/Button.interface.ts';
-import type {PopoverPlacement, PopoverProps} from '../Popover/Popover.interfave.ts';
+import type {PopoverPlacement, PopoverProps} from '../Popover/Popover.interface.ts';
 
 interface DropdownItemBase {
     /** Ключ для React. Без него берётся индекс — годится для статичного списка. */
@@ -13,7 +13,7 @@ interface DropdownItemBase {
     label: ReactNode
     /**
      * Иконка перед подписью и после неё. Логические стороны, как у placement:
-     * в RTL iconStart сам встаёт справа. iconEnd прижат к дальнему краю
+     * в RTL startIcon сам встаёт справа. endIcon прижат к дальнему краю
      * пункта — там обычно стрелка, «внешняя ссылка» или сочетание клавиш.
      *
      * Обе декоративные: оборачиваются в aria-hidden, имя пункта берётся
@@ -21,8 +21,8 @@ interface DropdownItemBase {
      * («откроется в новой вкладке»), скажите это словами в label —
      * например, визуально скрытым текстом.
      */
-    iconStart?: ReactNode
-    iconEnd?: ReactNode
+    startIcon?: ReactNode
+    endIcon?: ReactNode
     /**
      * Пункт виден и достижим стрелками, но не срабатывает. Ставится
      * aria-disabled, а не disabled: по APG недоступный пункт меню остаётся

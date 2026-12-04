@@ -40,13 +40,8 @@ import {useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEv
 import {Dialog} from '../Dialog/Dialog.tsx';
 import {settle, shift} from './Drawer.drag.ts';
 import type {DragAxis} from './Drawer.drag.ts';
-import type {DrawerLabels, DrawerProps, DrawerSide} from './Drawer.interface.ts';
+import type {DrawerProps, DrawerSide} from './Drawer.interface.ts';
 import styles from './Drawer.module.css';
-
-const LABELS: DrawerLabels = {
-    handle: 'Размер панели',
-    hint: 'Стрелки меняют размер, Esc закрывает',
-};
 
 /* По какой оси едет панель и в какую сторону растёт закрытие. */
 const AXIS: Record<DrawerSide, {axis: DragAxis, sign: 1 | -1}> = {
@@ -66,7 +61,7 @@ function Drawer({
                     onSnapChange,
                     drag = 'touch',
                     label,
-                    labels,
+                    labels: words,
                     className = '',
                     style,
                     children,
@@ -86,7 +81,6 @@ function Drawer({
      */
     const dragged = useRef(false);
 
-    const words = {...LABELS, ...labels};
     const {axis, sign} = AXIS[side];
     const classes = [styles.drawer, className].filter(Boolean).join(' ');
     const size = length(snap[Math.min(step, snap.length - 1)] ?? 'auto');

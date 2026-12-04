@@ -17,11 +17,14 @@ afterEach(() => {
     document.querySelectorAll('[aria-label="Уведомления"]').forEach(node => node.remove());
 });
 
+/* Демо-локаль: имя области и подпись крестика. Компонент их не несёт. */
+const DEFAULTS = {label: 'Уведомления', closeLabel: 'Закрыть'};
+
 /** Смонтировать область и вернуть её ручку. */
 function mount(props: Partial<Parameters<typeof Toast>[0]> = {}) {
     const ref = createRef<ToastHandle>();
 
-    render(<Toast ref={ref} {...props}/>);
+    render(<Toast ref={ref} {...DEFAULTS} {...props}/>);
 
     return ref as {current: ToastHandle};
 }
@@ -66,7 +69,7 @@ describe('Toast: очередь', () => {
 
         act(() => {
             ['Первая', 'Вторая', 'Третья', 'Четвёртая'].forEach(text =>
-                toast.current.show(`${text} ошибка`, {variant: 'ERROR'}));
+                toast.current.show(`${text} ошибка`, {variant: 'ERROR', label: 'Ошибка.'}));
         });
 
         expect(plates()).toHaveLength(4);

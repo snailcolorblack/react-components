@@ -3,12 +3,43 @@ import axe from 'axe-core';
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {JsonViewer} from './JsonViewer';
+import type {JsonViewerLabels, JsonViewerProps} from './JsonViewer.interface.ts';
 
 /*
  * Разметка, раскрытие, запятые и типы. Чего здесь нет: вида — свёрнутый
  * и раскрытый узел различаются правилами по details[open], а их в jsdom
  * не применить.
  */
+
+/* Демо-локаль живёт в тесте: компонент собственной не несёт. */
+const LABELS: JsonViewerLabels = {
+    expand: 'Раскрыть всё',
+    collapse: 'Свернуть всё',
+    copy: 'Копировать',
+    copied: 'Скопировано',
+};
+
+/** Русская плюрализация счётчика для демонстрации. */
+function amount(length: number, kind: 'object' | 'array') {
+    if (kind === 'array') return `${length} шт.`;
+
+    const tens = length % 100;
+    const ones = length % 10;
+    const word = tens >= 11 && tens <= 14 ? 'полей'
+        : ones === 1 ? 'поле'
+            : ones >= 2 && ones <= 4 ? 'поля'
+                : 'полей';
+
+    return `${length} ${word}`;
+}
+
+/** Обёртка с обязательными labels/count; labels можно переопределять частично. */
+function V({labels, count = amount, ...props}: Omit<JsonViewerProps, 'labels' | 'count'> & {
+    labels?: Partial<JsonViewerLabels>,
+    count?: JsonViewerProps['count'],
+}) {
+    return <JsonViewer labels={{...LABELS, ...labels}} count={count} {...props}/>;
+}
 
 const DATA = {
     name: 'Рубль',
@@ -26,14 +57,14 @@ function tree() {
 
 describe('JsonViewer: разметка', () => {
     it('объект и массив сворачиваются нативным details', () => {
-        const {container} = render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        const {container} = render(<V value={DATA} defaultDepth={0}/>);
 
         expect(container.querySelector('details')).not.toBeNull();
         expect(container.querySelector('summary')).not.toBeNull();
     });
 
     it('простые значения помечены типом', () => {
-        const {container} = render(<JsonViewer value={DATA} defaultDepth={1}/>);
+        const {container} = render(<V value={DATA} defaultDepth={1}/>);
         const kinds = [...container.querySelectorAll('[data-type]')].map(node => node.getAttribute('data-type'));
 
         expect(kinds).toContain('string');
@@ -44,7 +75,7 @@ describe('JsonViewer: разметка', () => {
     });
 
     it('строки показаны в кавычках, остальное — как есть', () => {
-        render(<JsonViewer value={{s: 'текст', n: 1, b: false, z: null}} defaultDepth={1}/>);
+        render(<V value={{s: 'текст', n: 1, b: false, z: null}} defaultDepth={1}/>);
 
         expect(tree()).toContain('"текст"');
         expect(tree()).toContain('1');
@@ -53,7 +84,7 @@ describe('JsonViewer: разметка', () => {
     });
 
     it('у элементов массива ключей нет: там номера, а не имена', () => {
-        render(<JsonViewer value={{countries: ['RU', 'KZ']}} defaultDepth={Infinity}/>);
+        render(<V value={{countries: ['RU', 'KZ']}} defaultDepth={Infinity}/>);
 
         expect(tree()).toContain('"RU"');
         expect(tree()).not.toContain('"0"');
@@ -67,7 +98,7 @@ describe('JsonViewer: запятые', () => {
      */
 
     it('ставится между элементами и не ставится после последнего', () => {
-        render(<JsonViewer value={{a: 1, b: 2}} defaultDepth={Infinity}/>);
+        render(<V value={{a: 1, b: 2}} defaultDepth={Infinity}/>);
         const text = tree()!.replace(/\s+/g, ' ');
 
         expect(text).toContain('"a": 1,');
@@ -76,14 +107,14 @@ describe('JsonViewer: запятые', () => {
     });
 
     it('после закрывающей скобки вложенного узла она тоже есть', () => {
-        render(<JsonViewer value={{rate: {a: 1}, tail: 2}} defaultDepth={Infinity}/>);
+        render(<V value={{rate: {a: 1}, tail: 2}} defaultDepth={Infinity}/>);
         const text = tree()!.replace(/\s+/g, ' ');
 
         expect(text).toContain('},');
     });
 
     it('у свёрнутого узла запятая стоит после его скобки', () => {
-        render(<JsonViewer value={{rate: {a: 1}, tail: 2}} defaultDepth={0}/>);
+        render(<V value={{rate: {a: 1}, tail: 2}} defaultDepth={0}/>);
         const text = tree()!.replace(/\s+/g, ' ');
 
         expect(text).toContain('}');
@@ -97,16 +128,16 @@ describe('JsonViewer: раскрытие', () => {
          * отрисовке, а дальше деревом распоряжается человек. Поэтому два
          * отдельных просмотра, а не rerender одного.
          */
-        const {container, unmount} = render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        const {container, unmount} = render(<V value={DATA} defaultDepth={0}/>);
         expect(container.querySelector('details')?.open).toBe(false);
         unmount();
 
-        const second = render(<JsonViewer value={DATA} defaultDepth={1}/>);
+        const second = render(<V value={DATA} defaultDepth={1}/>);
         expect(second.container.querySelector('details')?.open).toBe(true);
     });
 
     it('содержимое закрытой ветки не рисуется вовсе', () => {
-        render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        render(<V value={DATA} defaultDepth={0}/>);
 
         /* Внутренности в разметку не попали: у <details> они остались бы
            там скрытыми, и большое дерево платило бы за каждый узел. */
@@ -119,14 +150,14 @@ describe('JsonViewer: раскрытие', () => {
          * текст, если он есть в разметке, и не находит, если ветка
          * не отрисована вовсе.
          */
-        render(<JsonViewer value={DATA} defaultDepth={0} lazy={false}/>);
+        render(<V value={DATA} defaultDepth={0} lazy={false}/>);
 
         expect(tree()).toContain('Рубль');
     });
 
     it('раскрытие показывает содержимое', async () => {
         const user = userEvent.setup();
-        const {container} = render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        const {container} = render(<V value={DATA} defaultDepth={0}/>);
 
         await user.click(container.querySelector('summary')!);
 
@@ -134,26 +165,26 @@ describe('JsonViewer: раскрытие', () => {
     });
 
     it('у свёрнутого узла виден счётчик', () => {
-        render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        render(<V value={DATA} defaultDepth={0}/>);
 
         expect(tree()).toContain('6 полей');
     });
 
     it('счётчик массива считает штуки, а не поля', () => {
-        render(<JsonViewer value={{countries: ['RU', 'KZ']}} defaultDepth={1}/>);
+        render(<V value={{countries: ['RU', 'KZ']}} defaultDepth={1}/>);
 
         expect(tree()).toContain('2 шт.');
     });
 
     it('счётчик заменяется своим', () => {
-        render(<JsonViewer value={DATA} defaultDepth={0} count={length => `${length} internals`}/>);
+        render(<V value={DATA} defaultDepth={0} count={length => `${length} internals`}/>);
 
         expect(tree()).toContain('6 internals');
     });
 
     it('«раскрыть всё» и «свернуть всё» работают на всё дерево', async () => {
         const user = userEvent.setup();
-        const {container} = render(<JsonViewer value={DATA} defaultDepth={0}/>);
+        const {container} = render(<V value={DATA} defaultDepth={0}/>);
 
         await user.click(screen.getByRole('button', {name: 'Раскрыть всё'}));
         expect(tree()).toContain('buy');
@@ -168,7 +199,7 @@ describe('JsonViewer: копирование', () => {
     it('кладёт в буфер весь JSON, а не разметку', async () => {
         const user = userEvent.setup();
         const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
-        render(<JsonViewer value={{a: 1}}/>);
+        render(<V value={{a: 1}}/>);
 
         await user.click(screen.getByRole('button', {name: 'Копировать'}));
 
@@ -180,7 +211,7 @@ describe('JsonViewer: копирование', () => {
         const user = userEvent.setup();
         const writeText = vi.spyOn(navigator.clipboard, 'writeText')
             .mockRejectedValue(new Error('буфер запрещён'));
-        render(<JsonViewer value={{a: 1}}/>);
+        render(<V value={{a: 1}}/>);
 
         await user.click(screen.getByRole('button', {name: 'Копировать'}));
 
@@ -191,20 +222,20 @@ describe('JsonViewer: копирование', () => {
 
 describe('JsonViewer: разное', () => {
     it('кнопки убираются пропом', () => {
-        render(<JsonViewer value={DATA} toolbar={false}/>);
+        render(<V value={DATA} toolbar={false}/>);
 
         expect(screen.queryByRole('button')).toBeNull();
     });
 
     it('подписи кнопок меняются', () => {
-        render(<JsonViewer value={DATA} labels={{expand: 'Expand all'}}/>);
+        render(<V value={DATA} labels={{expand: 'Expand all'}}/>);
 
         expect(screen.getByRole('button', {name: 'Expand all'})).toBeInTheDocument();
         expect(screen.getByRole('button', {name: 'Свернуть всё'})).toBeInTheDocument();
     });
 
     it('пустые объект и массив не сворачиваются: раскрывать в них нечего', () => {
-        const {container} = render(<JsonViewer value={{empty: {}, also: []}} defaultDepth={Infinity}/>);
+        const {container} = render(<V value={{empty: {}, also: []}} defaultDepth={Infinity}/>);
 
         expect(tree()).toContain('{}');
         expect(tree()).toContain('[]');
@@ -213,13 +244,13 @@ describe('JsonViewer: разное', () => {
     });
 
     it('простое значение в корне тоже показывается', () => {
-        render(<JsonViewer value={42} toolbar={false}/>);
+        render(<V value={42} toolbar={false}/>);
 
         expect(tree()).toContain('42');
     });
 
     it('свой класс не вытесняет собственный', () => {
-        const {container} = render(<JsonViewer value={DATA} className="мой"/>);
+        const {container} = render(<V value={DATA} className="мой"/>);
         const node = container.firstElementChild as HTMLElement;
 
         expect(node.className).toContain('мой');
@@ -229,7 +260,7 @@ describe('JsonViewer: разное', () => {
     it('у каждого узла своё состояние: соседи его не перехватывают', async () => {
         const user = userEvent.setup();
         const {container} = render(
-            <JsonViewer value={{a: {b: 1}, e: {f: 2}}} defaultDepth={1} toolbar={false}/>,
+            <V value={{a: {b: 1}, e: {f: 2}}} defaultDepth={1} toolbar={false}/>,
         );
 
         const branches = () => [...container.querySelectorAll<HTMLDetailsElement>('details details')];
@@ -244,7 +275,7 @@ describe('JsonViewer: разное', () => {
     });
 
     it('проходит axe', async () => {
-        const {container} = render(<JsonViewer value={DATA} defaultDepth={Infinity}/>);
+        const {container} = render(<V value={DATA} defaultDepth={Infinity}/>);
         const results = await axe.run(container, {rules: {'color-contrast': {enabled: false}}});
 
         expect(results.violations).toEqual([]);
@@ -252,7 +283,7 @@ describe('JsonViewer: разное', () => {
 
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        render(<JsonViewer value={DATA} defaultDepth={Infinity}/>);
+        render(<V value={DATA} defaultDepth={Infinity}/>);
 
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();
@@ -273,7 +304,7 @@ describe('JsonViewer: счётчик по-русски', () => {
         const value = Object.fromEntries(
             Array.from({length: count}, (_, index) => [`к${index}`, index]),
         );
-        const {unmount} = render(<JsonViewer value={value} defaultDepth={0}/>);
+        const {unmount} = render(<V value={value} defaultDepth={0}/>);
 
         expect(tree()).toContain(expected);
         unmount();

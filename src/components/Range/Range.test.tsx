@@ -5,6 +5,9 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Range} from './Range';
 
+/* Демо-имена шариков пары: компонент собственной локали не несёт. */
+const PAIR = ['от', 'до'] as const;
+
 /*
  * Разметка, роли, границы, притяжка и форма. Чего здесь нет: геометрии.
  * Место шарика, попадание курсора в нужное из двух полей и совпадение
@@ -241,7 +244,7 @@ describe('Range: пара значений', () => {
 
         return (
             <Range
-                label="Цена" min={0} max={100} name="price"
+                label="Цена" min={0} max={100} name="price" thumbLabels={PAIR}
                 value={value}
                 onChange={(next: [number, number]) => { setValue(next); onChange?.(next); }}
             />
@@ -249,7 +252,7 @@ describe('Range: пара значений', () => {
     }
 
     it('массив значений даёт два поля, число — одно', () => {
-        const {rerender} = render(<Range label="Цена" min={0} max={100} value={[20, 70]}/>);
+        const {rerender} = render(<Range label="Цена" min={0} max={100} value={[20, 70]} thumbLabels={PAIR}/>);
         expect(inputs()).toHaveLength(2);
 
         rerender(<Range label="Цена" min={0} max={100} value={40}/>);
@@ -257,7 +260,7 @@ describe('Range: пара значений', () => {
     });
 
     it('неуправляемый вид после создания не меняется: это правило React', () => {
-        const {rerender} = render(<Range label="Цена" min={0} max={100} defaultValue={[20, 70]}/>);
+        const {rerender} = render(<Range label="Цена" min={0} max={100} defaultValue={[20, 70]} thumbLabels={PAIR}/>);
         rerender(<Range label="Цена" min={0} max={100} defaultValue={40}/>);
 
         // defaultValue читается один раз; переключают через key
@@ -272,7 +275,7 @@ describe('Range: пара значений', () => {
     });
 
     it('имена шариков можно заменить', () => {
-        render(<Range label="Срок" min={0} max={10} defaultValue={[2, 8]} thumbs={['начало', 'конец']}/>);
+        render(<Range label="Срок" min={0} max={10} defaultValue={[2, 8]} thumbLabels={['начало', 'конец']}/>);
 
         expect(screen.getByRole('slider', {name: 'Срок начало'})).toBeInTheDocument();
         expect(screen.getByRole('slider', {name: 'Срок конец'})).toBeInTheDocument();
@@ -324,7 +327,7 @@ describe('Range: пара значений', () => {
     it('оба значения уходят в форму одним именем, младшее вперёд', () => {
         render(
             <form>
-                <Range label="Цена" name="price" min={0} max={100} defaultValue={[20, 70]}/>
+                <Range label="Цена" name="price" min={0} max={100} defaultValue={[20, 70]} thumbLabels={PAIR}/>
             </form>,
         );
         const form = document.querySelector('form') as HTMLFormElement;
@@ -333,7 +336,7 @@ describe('Range: пара значений', () => {
     });
 
     it('без значения пара встаёт на оба края шкалы', () => {
-        render(<Range label="Цена" min={10} max={90} defaultValue={[10, 90]}/>);
+        render(<Range label="Цена" min={10} max={90} defaultValue={[10, 90]} thumbLabels={PAIR}/>);
         const [low, high] = inputs();
 
         expect(low).toHaveValue('10');
@@ -345,7 +348,7 @@ describe('Range: пара значений', () => {
         render(
             <Range
                 label="Срок" min={0} max={10} marks={[2, 4, 8]} snap
-                value={[0, 10]} onChange={onChange}
+                value={[0, 10]} thumbLabels={PAIR} onChange={onChange}
             />,
         );
 
@@ -406,7 +409,7 @@ describe('Range: наименьший промежуток между шарик
 
         return (
             <Range
-                label="Цена" min={0} max={100} minDifference={difference}
+                label="Цена" min={0} max={100} minDifference={difference} thumbLabels={PAIR}
                 value={value}
                 onChange={(next: [number, number]) => { setValue(next); onChange?.(next); }}
             />
@@ -442,7 +445,7 @@ describe('Range: наименьший промежуток между шарик
     it('по умолчанию промежутка нет: шарики сходятся вплотную', () => {
         const onChange = vi.fn();
         render(
-            <Range label="Цена" min={0} max={100} value={[20, 70]} onChange={onChange}/>,
+            <Range label="Цена" min={0} max={100} value={[20, 70]} thumbLabels={PAIR} onChange={onChange}/>,
         );
 
         fireEvent.change(inputs()[0], {target: {value: '95'}});
@@ -464,7 +467,7 @@ describe('Range: наименьший промежуток между шарик
         render(
             <Range
                 label="Срок" min={0} max={10} marks={[2, 4, 8]} snap minDifference={4}
-                value={[0, 8]} onChange={onChange}
+                value={[0, 8]} thumbLabels={PAIR} onChange={onChange}
             />,
         );
 

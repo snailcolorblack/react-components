@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import type {DropdownItem} from './Dropdown.interface';
 
 const ITEMS: DropdownItem[] = [
-    {label: 'Копировать', iconStart: '⧉', iconEnd: '⌘C'},
+    {label: 'Копировать', startIcon: '⧉', endIcon: '⌘C'},
     {label: 'Переименовать'},
     {label: 'Открыть в новой вкладке', href: '#', target: '_blank'},
     {label: 'Недоступно', disabled: true},

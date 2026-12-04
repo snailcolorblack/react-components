@@ -32,7 +32,7 @@ function useScrollFallback(
     fade: boolean,
     arrows: boolean,
 ) {
-    const [edges, setEdges] = useState<Edges>({start: true, end: false, startLabel: 'Назад', endLabel: 'Вперёд'});
+    const [edges, setEdges] = useState<Edges>({start: true, end: false, startLabel: '', endLabel: ''});
 
     const needFade = fade && !NATIVE_FADE;
     const needArrows = arrows && !NATIVE_ARROWS;
@@ -65,8 +65,8 @@ function useScrollFallback(
                 const end = left <= 0.5;
 
                 const style = getComputedStyle(box);
-                const startLabel = label(style, '--scroll-arrow-start-label', 'Назад');
-                const endLabel = label(style, '--scroll-arrow-end-label', 'Вперёд');
+                const startLabel = label(style, '--scroll-arrow-start-label', '');
+                const endLabel = label(style, '--scroll-arrow-end-label', '');
 
                 setEdges(now => (
                     now.start === start && now.end === end

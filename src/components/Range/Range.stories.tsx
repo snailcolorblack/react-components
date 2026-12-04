@@ -78,7 +78,7 @@ export const ПодписанныеТочки: Story = {
 
 /** Пара значений: массив вместо числа, второго пропа для этого нет. */
 export const Пара: Story = {
-    render: () => <Range label="Цена" min={0} max={1000} step={50} defaultValue={[200, 800]}/>,
+    render: () => <Range label="Цена" min={0} max={1000} step={50} defaultValue={[200, 800]} thumbLabels={['от', 'до']}/>,
 };
 
 /** Управляемая пара: значения живут в состоянии страницы. */
@@ -88,7 +88,7 @@ export const ПараСнаружи: Story = {
 
         return <>
             <Range
-                label="Цена" min={0} max={1000} step={50}
+                label="Цена" min={0} max={1000} step={50} thumbLabels={['от', 'до']}
                 value={value} onChange={setValue}
                 format={one => `${one} ₽`}
             />
@@ -102,7 +102,7 @@ export const ПараСТочками: Story = {
     render: () => (
         <Range
             label="Срок" min={0} max={12} snap defaultValue={[3, 9]}
-            marks={[3, 6, 9]} thumbs={['с', 'по']} format={one => `${one} мес.`}
+            marks={[3, 6, 9]} thumbLabels={['с', 'по']} format={one => `${one} мес.`}
         />
     ),
 };
@@ -121,7 +121,7 @@ export const СПромежутком: Story = {
 
         return <>
             <Range
-                label="Цена" min={0} max={1000} step={50} minDifference={200}
+                label="Цена" min={0} max={1000} step={50} minDifference={200} thumbLabels={['от', 'до']}
                 value={value} onChange={setValue} format={one => `${one} ₽`}
             />
             <p>Разница: {value[1] - value[0]} ₽, меньше 200 не станет</p>
@@ -131,7 +131,7 @@ export const СПромежутком: Story = {
 
 /** Шарики упираются друг в друга: «от» никогда не больше «до». */
 export const ПараВстык: Story = {
-    render: () => <Range label="Диапазон" min={0} max={100} defaultValue={[50, 50]}/>,
+    render: () => <Range label="Диапазон" min={0} max={100} defaultValue={[50, 50]} thumbLabels={['от', 'до']}/>,
 };
 
 /** Выключенный: не ловит курсор, выпадает из табуляции и из формы. */

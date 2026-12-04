@@ -101,7 +101,6 @@ import {
     type ReactNode,
     type ToggleEvent,
 } from 'react';
-import {arrowIcon} from '../../assets/icons/icon.tsx';
 import {useValidity} from '../Field/Field.validity.ts';
 import {Popover} from '../Popover/Popover.tsx';
 import {Scroll} from '../Scroll/Scroll.tsx';
@@ -139,6 +138,9 @@ function Select<T>({
                        itemRender,
                        itemDisabled,
                        chipRender,
+                       arrowIcon,
+                       removeLabel,
+                       countLabel,
                        name,
                        disabled = false,
                        required = false,
@@ -204,7 +206,7 @@ function Select<T>({
                             type="button"
                             className={styles.chip}
                             disabled={disabled}
-                            aria-label={`Убрать ${textOf(item, index)}`}
+                            aria-label={removeLabel?.(textOf(item, index))}
                             onClick={() => toggle(key(item, index))}
                         >
                             <span aria-hidden="true">{chipRender ? chipRender(item) : labelOf(item)}</span>
@@ -230,13 +232,15 @@ function Select<T>({
                     >
                         <span id={valueId} className={styles.value}>
                             {multi
-                                ? <span className={field.srOnly}>{count(selected.length)}</span>
+                                ? <span className={field.srOnly}>{countLabel?.(selected.length)}</span>
                                 : chosen[0] !== undefined && (itemRender ? itemRender(chosen[0]) : labelOf(chosen[0]))}
                         </span>
                     </button>
                 </div>
 
-                <span className={styles.arrow} aria-hidden="true">{arrowIcon}</span>
+                {arrowIcon !== undefined && (
+                    <span className={styles.arrow} aria-hidden="true">{arrowIcon}</span>
+                )}
 
                 <Popover
                     id={popupId}
@@ -510,10 +514,6 @@ function toList(value: unknown): string[] {
     if (value === undefined || value === null || value === '') return [];
 
     return Array.isArray(value) ? value.map(String) : [String(value)];
-}
-
-function count(selected: number) {
-    return selected === 0 ? 'ничего не выбрано' : `выбрано ${selected}`;
 }
 
 function pick<T, R>(item: T, accessor: SelectAccessor<T, R> | undefined, fallback: R): R {

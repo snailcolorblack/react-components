@@ -21,6 +21,24 @@ export type ButtonVariant = 'INLINE' | 'OUTLINE' | 'CONTRAST' | 'DEFAULT';
 export type ButtonSize = 'FULL' | 'FIT';
 
 /**
+ * Команда Invoker Commands API: что сделать с элементом из `commandfor`.
+ * Для `<dialog>` — `show-modal`/`close`/`request-close`, для элемента
+ * с `popover` — `toggle-popover`/`show-popover`/`hide-popover`, своя
+ * команда — с двумя дефисами в начале (ловится событием `command`).
+ *
+ * Эти атрибуты дублируют ambient-аугментацию `src/types/invoker.d.ts`
+ * (она покрывает любой `<button>` в коде библиотеки), но объявлены здесь
+ * ЯВНО намеренно: аугментация `declare module 'react'` не переживает
+ * сборку типов пакета (бандлер её не включает в `dist/index.d.ts`), и без
+ * явного объявления `command`/`commandfor` не доехали бы до потребителя —
+ * а это документированный способ открывать Dialog и Popover разметкой.
+ */
+export type ButtonCommand =
+    | 'show-modal' | 'close' | 'request-close'
+    | 'toggle-popover' | 'show-popover' | 'hide-popover'
+    | `--${string}`;
+
+/**
  * Чем кнопка может отрисоваться.
  *
  * `button` — действие на этой же странице: отправить форму, открыть окно.
@@ -117,7 +135,12 @@ interface ButtonOwnProps<T extends ButtonTag> {
  * ничего не делает — пусть лучше не компилируется.
  */
 interface TagProps {
-    button: ComponentPropsWithRef<'button'>
+    button: ComponentPropsWithRef<'button'> & {
+        /** Что сделать с элементом из `commandfor`. */
+        command?: ButtonCommand
+        /** id элемента, которым управляет кнопка. В нижнем регистре. */
+        commandfor?: string
+    }
     a: Omit<ComponentPropsWithRef<'a'>, 'type'> & {
         disabled?: never
         type?: never

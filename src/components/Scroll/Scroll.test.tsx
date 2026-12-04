@@ -203,11 +203,21 @@ describe('Scroll: растушёвка, стрелки и выход за отс
     });
 
     it('растушёвка и стрелки объявляются атрибутами', () => {
-        const {container} = render(<Scroll fade arrows label="Лента">{cards()}</Scroll>);
+        const {container} = render(<Scroll fade arrows startLabel="Назад" endLabel="Вперёд" label="Лента">{cards()}</Scroll>);
         const node = container.firstElementChild as HTMLElement;
 
         expect(node).toHaveAttribute('data-fade');
         expect(node).toHaveAttribute('data-arrows');
+    });
+
+    it('имена стрелок уходят в CSS-переменные (в кавычках для content)', () => {
+        const {container} = render(
+            <Scroll arrows startLabel="Назад" endLabel="Вперёд" label="Лента">{cards()}</Scroll>,
+        );
+        const node = container.firstElementChild as HTMLElement;
+
+        expect(node.style.getPropertyValue('--scroll-arrow-start-label')).toBe('"Назад"');
+        expect(node.style.getPropertyValue('--scroll-arrow-end-label')).toBe('"Вперёд"');
     });
 
     it('отступ строкой берётся как есть, родитель не измеряется', () => {
@@ -252,14 +262,14 @@ describe('Scroll: растушёвка, стрелки и выход за отс
     });
 
     it('растушёвка и стрелки не трогают ни роль, ни имя, ни табуляцию', () => {
-        render(<Scroll fade arrows label="Галерея">{cards()}</Scroll>);
+        render(<Scroll fade arrows startLabel="Назад" endLabel="Вперёд" label="Галерея">{cards()}</Scroll>);
         const node = screen.getByRole('group', {name: 'Галерея'});
 
         expect(node).toHaveAttribute('tabindex', '0');
     });
 
     it('всё вместе проходит axe', async () => {
-        const {container} = cardWith(<Scroll bleed fade arrows label="Галерея">{cards()}</Scroll>);
+        const {container} = cardWith(<Scroll bleed fade arrows startLabel="Назад" endLabel="Вперёд" label="Галерея">{cards()}</Scroll>);
         const results = await axe.run(container, {rules: {'color-contrast': {enabled: false}}});
 
         expect(results.violations).toEqual([]);

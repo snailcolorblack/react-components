@@ -1,11 +1,39 @@
 import {useState} from 'react';
 import {Pagination} from './Pagination';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import type {PaginationProps} from './Pagination.interface.ts';
+import type {PaginationLabels, PaginationProps} from './Pagination.interface.ts';
+
+/* Демо-значки и подписи: контент и локаль задаёт потребитель. */
+function Chevron({double = false}: {double?: boolean}) {
+    return (
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            {double
+                ? <path d="M8 3l-4 5 4 5 M13 3l-4 5 4 5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                : <path d="M10 3l-4 5 4 5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
+        </svg>
+    );
+}
+
+const LABELS: PaginationLabels = {
+    page: page => `Страница ${page}`,
+    first: 'Первая страница',
+    previous: 'Предыдущая страница',
+    next: 'Следующая страница',
+    last: 'Последняя страница',
+    status: (page, total) => `Страница ${page} из ${total}`,
+};
 
 const meta = {
     title: 'Навигация/Pagination',
     component: Pagination,
+    args: {
+        label: 'Постраничная навигация',
+        labels: LABELS,
+        firstIcon: <Chevron double/>,
+        previousIcon: <Chevron/>,
+        nextIcon: <span style={{display: 'inline-flex', rotate: '180deg'}}><Chevron/></span>,
+        lastIcon: <span style={{display: 'inline-flex', rotate: '180deg'}}><Chevron double/></span>,
+    },
     /*
      * Ширина задаётся числом, а не процентами. Пагинация — размерный
      * контейнер: своей ширины по содержимому у неё нет, а #storybook-root
@@ -130,6 +158,7 @@ export const СвоиПодписи: Story = {
             previous: 'Previous page',
             next: 'Next page',
             last: 'Last page',
+            status: (page, total) => `Page ${page} of ${total}`,
         },
     },
 };

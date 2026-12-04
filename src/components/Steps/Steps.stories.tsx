@@ -1,6 +1,26 @@
 import {Steps} from './Steps';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import type {Step} from './Steps.interface.ts';
+import type {Step, StepsLabels} from './Steps.interface.ts';
+
+/* Демо-подписи и значки: контент и локаль задаёт потребитель. */
+const LABELS: StepsLabels = {
+    step: (index, total) => `Шаг ${index + 1} из ${total}`,
+    done: 'пройден',
+    current: 'текущий шаг',
+    error: 'ошибка',
+};
+
+const check = (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <path d="M5 12l4 4 10-10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+);
+
+const cross = (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+    </svg>
+);
 
 const STEPS: Step[] = [
     {label: 'Личные данные', description: 'ФИО, ИИН, телефон'},
@@ -44,6 +64,12 @@ const ICONS = [person, wallet, document_, pen];
 const meta = {
     title: 'Навигация/Steps',
     component: Steps,
+    args: {
+        label: 'Шаги',
+        labels: LABELS,
+        doneIcon: check,
+        errorIcon: cross,
+    },
     decorators: [
         Story => (
             <div style={{inlineSize: 'min(56rem, calc(100vw - 4rem))'}}>

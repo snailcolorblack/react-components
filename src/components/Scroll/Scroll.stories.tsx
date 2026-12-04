@@ -143,7 +143,7 @@ export const СРастушёвкой: Story = {
  */
 export const СоСтрелками: Story = {
     render: () => (
-        <Scroll arrows fade mode="fixed" label="Лента со стрелками" style={strip}>
+        <Scroll arrows startLabel="Назад" endLabel="Вперёд" fade mode="fixed" label="Лента со стрелками" style={strip}>
             {CARDS.map(name => <div key={name} style={card}>{name}</div>)}
         </Scroll>
     ),
@@ -162,7 +162,7 @@ export const ЗаОтступыРодителя: Story = {
     render: () => (
         <div style={{padding: '2rem', background: 'var(--base-color-200)', borderRadius: '0.75rem'}}>
             <h3 style={{margin: '0 0 1rem'}}>Заголовок стоит по отступу</h3>
-            <Scroll bleed fade arrows label="Лента во всю карточку" style={strip}>
+            <Scroll bleed fade arrows startLabel="Назад" endLabel="Вперёд" label="Лента во всю карточку" style={strip}>
                 {CARDS.map(name => <div key={name} style={card}>{name}</div>)}
             </Scroll>
         </div>

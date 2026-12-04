@@ -43,14 +43,17 @@ interface JsonViewerOwnProps {
      */
     lazy?: boolean;
     /**
-     * Подписи кнопок — чтобы не вшивать русский в компонент намертво.
+     * Подписи кнопок панели (их видимый текст). Обязательны — компонент
+     * не несёт своей локали.
      */
-    labels?: Partial<JsonViewerLabels>;
+    labels: JsonViewerLabels;
     /**
      * Сколько элементов показывать в свёрнутом узле: «{ 12 полей }».
-     * Своя: `count={(length, kind) => …}`. Вернули `null` — счётчика нет.
+     * Обязательно: плюрализация и единицы — локаль, а её компонент
+     * не несёт. Например `(length, kind) => kind === 'array' ? `${length} шт.`
+     * : …`. Вернули `null` — счётчика нет.
      */
-    count?: (length: number, kind: 'object' | 'array') => ReactNode;
+    count: (length: number, kind: 'object' | 'array') => ReactNode;
 }
 
 export interface JsonViewerLabels {

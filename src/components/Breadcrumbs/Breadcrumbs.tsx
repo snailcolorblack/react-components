@@ -58,17 +58,12 @@
 
 import {Fragment, useState, type MouseEvent, type ReactNode} from 'react';
 import {Button} from '../Button/Button.tsx';
-import type {BreadcrumbsLabels, BreadcrumbsProps, Crumb} from './Breadcrumbs.interface.ts';
+import type {BreadcrumbsProps, Crumb} from './Breadcrumbs.interface.ts';
 import styles from './Breadcrumbs.module.css';
 
 /* Постоянные сочетания: считаются один раз на модуль. */
 const MORE_CLASS = [styles.link, styles.more].join(' ');
 const CURRENT_CLASS = [styles.text, styles.current].join(' ');
-
-const LABELS: BreadcrumbsLabels = {
-    expand: 'Показать путь целиком',
-    collapse: 'Свернуть путь',
-};
 
 function Breadcrumbs({
                          items,
@@ -76,8 +71,8 @@ function Breadcrumbs({
                          head = 1,
                          tail = 2,
                          separator = '/',
-                         label = 'Хлебные крошки',
-                         labels,
+                         label,
+                         labels: words,
                          onNavigate,
                          className = '',
                          ...props
@@ -85,7 +80,6 @@ function Breadcrumbs({
 
     const [open, setOpen] = useState(false);
 
-    const words = {...LABELS, ...labels};
     const total = items.length;
     /* Считает ли проп звенья или оставляет решать ширине. */
     const byCount = typeof collapse === 'number';

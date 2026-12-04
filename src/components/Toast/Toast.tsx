@@ -76,8 +76,8 @@ const REGIONS = new Map<ToastPosition, HTMLElement>();
 function Toast({
                    position = 'BOTTOM_END',
                    duration = 3000,
-                   label = 'Уведомления',
-                   closeLabel = 'Закрыть',
+                   label,
+                   closeLabel,
                    className = '',
                    ref,
                }: ToastProps) {
@@ -200,31 +200,26 @@ function Plate({item, duration, closeLabel, className, onDismiss}: PlateProps) {
     /* duration <= 0 — плашка без срока: атрибута нет, анимации тоже. */
     const life = duration > 0 && !item.closing ? `${duration}ms` : undefined;
 
-    useEffect(() => {
-        dismiss.current = onDismiss;
-    });
+    /* Общие пропсы плашки — без вариант-зависимой пары variant/label. */
+    const common = {
+        icon: item.icon,
+        'data-state': item.closing ? 'closed' : 'open',
+        'data-life': life === undefined ? undefined : '',
+        style: {'--toast-life': life} as React.CSSProperties,
+        className: classes,
+        ref: attach,
+    };
 
-    return (
-        <Alert
-            variant={item.variant}
-            /*
-             * Значок у всплывающего сообщения есть всегда: оно само
-             * появляется, живёт секунды и исчезает — разбираться в нём
-             * приходится мельком, и силуэт читается быстрее цвета.
-             * У обычного Alert значка по умолчанию нет, поэтому здесь
-             * withIcon проставлен явно.
-             *
-             * Рисует его Alert, а не Toast: иначе рядом со своим встал бы
-             * ещё и значок варианта — два подряд об одном и том же.
-             */
-            withIcon
-            icon={item.icon}
-            data-state={item.closing ? 'closed' : 'open'}
-            data-life={life === undefined ? undefined : ''}
-            style={{'--toast-life': life}}
-            className={classes}
-            ref={attach}
-        >
+    /*
+     * Значок и слово — контент, его даёт вызвавший `show`, а не Toast:
+     * собственного набора иконок и локали библиотека не несёт.
+     *
+     * Вариант и слово важности идут парой: с вариантом Alert требует
+     * `label` (слово для озвучки), без варианта плашка нейтральна.
+     * Поэтому две ветки, а не общий spread: union не сужается в JSX.
+     */
+    const body = (
+        <>
             <span className={styles.text}>{item.content}</span>
             <button
                 type="button"
@@ -234,8 +229,16 @@ function Plate({item, duration, closeLabel, className, onDismiss}: PlateProps) {
             >
                 <span aria-hidden="true">×</span>
             </button>
-        </Alert>
+        </>
     );
+
+    useEffect(() => {
+        dismiss.current = onDismiss;
+    });
+
+    return item.variant === undefined
+        ? <Alert {...common}>{body}</Alert>
+        : <Alert variant={item.variant} label={item.label} {...common}>{body}</Alert>;
 }
 
 /* -------------------------------------------------------------------------- */

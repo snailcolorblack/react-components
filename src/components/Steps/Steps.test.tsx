@@ -5,7 +5,24 @@ import {describe, expect, it, vi} from 'vitest';
 import {Flow} from '../Flow/Flow';
 import {useFlow} from '../Flow/Flow.context.ts';
 import {Steps} from './Steps';
-import type {Step} from './Steps.interface.ts';
+import type {Step, StepsLabels, StepsProps} from './Steps.interface.ts';
+
+/* Демо-подписи живут в тесте: компонент собственной локали не несёт. */
+const LABELS: StepsLabels = {
+    step: (index, total) => `Шаг ${index + 1} из ${total}`,
+    done: 'пройден',
+    current: 'текущий шаг',
+    error: 'ошибка',
+};
+
+/** Обёртка с обязательными label/labels; подписи можно переопределять частично. */
+function S({
+               label = 'Шаги',
+               labels,
+               ...props
+           }: Omit<StepsProps, 'label' | 'labels'> & {label?: string, labels?: Partial<StepsLabels>}) {
+    return <Steps label={label} labels={{...LABELS, ...labels}} {...props}/>;
+}
 
 /*
  * Разметка, состояния, нажимаемость и связка с Flow. Чего здесь нет:
@@ -27,7 +44,7 @@ function states(container: HTMLElement) {
 
 describe('Steps: разметка', () => {
     it('это нумерованный список с именем', () => {
-        const {container} = render(<Steps items={STEPS} current={0}/>);
+        const {container} = render(<S items={STEPS} current={0}/>);
 
         expect(container.querySelector('ol')).not.toBeNull();
         expect(screen.getByLabelText('Шаги')).toBeInTheDocument();
@@ -35,13 +52,13 @@ describe('Steps: разметка', () => {
     });
 
     it('пустой список не рисуется вовсе', () => {
-        const {container} = render(<Steps items={[]}/>);
+        const {container} = render(<S items={[]}/>);
 
         expect(container.firstChild).toBeNull();
     });
 
     it('текущее деление помечено aria-current', () => {
-        const {container} = render(<Steps items={STEPS} current={2}/>);
+        const {container} = render(<S items={STEPS} current={2}/>);
         const current = container.querySelectorAll('[aria-current="step"]');
 
         expect(current).toHaveLength(1);
@@ -50,7 +67,7 @@ describe('Steps: разметка', () => {
 
     it('состояние приходит словом, а не одним цветом', () => {
         /* Цвет и фигуру скринридер не читает: WCAG 1.4.1. */
-        render(<Steps items={STEPS} current={1}/>);
+        render(<S items={STEPS} current={1}/>);
 
         expect(screen.getByText('Шаг 1 из 4, пройден')).toBeInTheDocument();
         expect(screen.getByText('Шаг 2 из 4, текущий шаг')).toBeInTheDocument();
@@ -58,13 +75,13 @@ describe('Steps: разметка', () => {
     });
 
     it('подписи состояний меняются', () => {
-        render(<Steps items={STEPS} current={1} labels={{current: 'you are here', step: (i, n) => `${i + 1}/${n}`}}/>);
+        render(<S items={STEPS} current={1} labels={{current: 'you are here', step: (i, n) => `${i + 1}/${n}`}}/>);
 
         expect(screen.getByText('2/4, you are here')).toBeInTheDocument();
     });
 
     it('свой класс не вытесняет собственный', () => {
-        const {container} = render(<Steps items={STEPS} current={0} className="мой"/>);
+        const {container} = render(<S items={STEPS} current={0} className="мой"/>);
         const node = container.firstElementChild as HTMLElement;
 
         expect(node.className).toContain('мой');
@@ -74,66 +91,75 @@ describe('Steps: разметка', () => {
 
 describe('Steps: состояния', () => {
     it('до текущего — пройдено, после — впереди', () => {
-        const {container} = render(<Steps items={STEPS} current={2}/>);
+        const {container} = render(<S items={STEPS} current={2}/>);
 
         expect(states(container)).toEqual(['done', 'done', 'current', 'next']);
     });
 
     it('пройденные задаются прямо: путь не обязан быть прямым', () => {
-        const {container} = render(<Steps items={STEPS} current={3} done={[0, 2]}/>);
+        const {container} = render(<S items={STEPS} current={3} done={[0, 2]}/>);
 
         expect(states(container)).toEqual(['done', 'next', 'done', 'current']);
     });
 
     it('ошибка сильнее места в списке', () => {
         const {container} = render(
-            <Steps current={2} items={[STEPS[0], {...STEPS[1], error: true}, STEPS[2], STEPS[3]]}/>,
+            <S current={2} items={[STEPS[0], {...STEPS[1], error: true}, STEPS[2], STEPS[3]]}/>,
         );
 
         expect(states(container)).toEqual(['done', 'error', 'current', 'next']);
     });
 
     it('текст ошибки вытесняет пояснение: он важнее', () => {
-        render(<Steps current={0} items={[{...STEPS[0], error: 'Проверьте ИИН'}]}/>);
+        render(<S current={0} items={[{...STEPS[0], error: 'Проверьте ИИН'}]}/>);
 
         expect(screen.getByText('Проверьте ИИН')).toBeInTheDocument();
         expect(screen.queryByText('ФИО, ИИН, телефон')).toBeNull();
     });
 
     it('ошибка слышна, а не только видна', () => {
-        render(<Steps current={1} items={[{...STEPS[0], error: true}, STEPS[1]]}/>);
+        render(<S current={1} items={[{...STEPS[0], error: true}, STEPS[1]]}/>);
 
         expect(screen.getByText('Шаг 1 из 2, ошибка')).toBeInTheDocument();
     });
 });
 
 describe('Steps: что в кружке', () => {
-    it('по умолчанию номер, а у пройденного галочка', () => {
-        const {container} = render(<Steps items={STEPS} current={2}/>);
+    it('doneIcon ставит свой силуэт пройденному, остальным остаётся номер', () => {
+        const {container} = render(<S items={STEPS} current={2} doneIcon={<svg data-test="done"/>}/>);
         const marks = [...container.querySelectorAll('li')].map(li => li.firstElementChild!.firstElementChild!);
 
-        /* У пройденных — svg вместо числа, у текущего и будущих — номер. */
+        /* У пройденных — свой значок вместо числа, у текущего и будущих — номер. */
         expect(marks[0].querySelector('svg')).not.toBeNull();
         expect(marks[2].textContent).toBe('3');
         expect(marks[3].textContent).toBe('4');
     });
 
-    it('doneIcon={false} оставляет номер и пройденному', () => {
-        const {container} = render(<Steps items={STEPS} current={2} doneIcon={false}/>);
+    it('без doneIcon у пройденного остаётся номер', () => {
+        const {container} = render(<S items={STEPS} current={2}/>);
         const first = container.querySelector('li')!.firstElementChild!.firstElementChild!;
 
         expect(first.textContent).toBe('1');
     });
 
+    it('errorIcon ставит силуэт шагу с ошибкой', () => {
+        const {container} = render(
+            <S current={2} items={[{...STEPS[0], error: true}, STEPS[1], STEPS[2]]} errorIcon={<svg data-test="err"/>}/>,
+        );
+        const mark = container.querySelector('li')!.firstElementChild!.firstElementChild!;
+
+        expect(mark.querySelector('svg')).not.toBeNull();
+    });
+
     it('ident узлом заменяет номер у всех', () => {
-        const {container} = render(<Steps items={STEPS} current={0} ident={<i data-test="точка"/>} doneIcon={false}/>);
+        const {container} = render(<S items={STEPS} current={0} ident={<i data-test="точка"/>} doneIcon={false}/>);
 
         expect(container.querySelectorAll('[data-test="точка"]')).toHaveLength(4);
     });
 
     it('свой значок шага сильнее общего', () => {
         const {container} = render(
-            <Steps current={0} ident={<i data-test="общий"/>} items={[{...STEPS[0], icon: <i data-test="свой"/>}, STEPS[1]]}/>,
+            <S current={0} ident={<i data-test="общий"/>} items={[{...STEPS[0], icon: <i data-test="свой"/>}, STEPS[1]]}/>,
         );
 
         expect(container.querySelector('[data-test="свой"]')).not.toBeNull();
@@ -141,7 +167,7 @@ describe('Steps: что в кружке', () => {
     });
 
     it('ident={false} убирает кружки вовсе и помечает шкалу полосами', () => {
-        const {container} = render(<Steps items={STEPS} current={1} ident={false}/>);
+        const {container} = render(<S items={STEPS} current={1} ident={false}/>);
         const ol = container.firstElementChild as HTMLElement;
 
         expect(ol.dataset.ident).toBe('bar');
@@ -150,7 +176,7 @@ describe('Steps: что в кружке', () => {
     });
 
     it('кружок спрятан от скринридера: номер — рисунок', () => {
-        const {container} = render(<Steps items={STEPS} current={0}/>);
+        const {container} = render(<S items={STEPS} current={0}/>);
         const mark = container.querySelector('li')!.firstElementChild!.firstElementChild!;
 
         expect(mark).toHaveAttribute('aria-hidden', 'true');
@@ -159,13 +185,13 @@ describe('Steps: что в кружке', () => {
 
 describe('Steps: нажимаемость', () => {
     it('по умолчанию это показатель, а не навигация', () => {
-        render(<Steps items={STEPS} current={2}/>);
+        render(<S items={STEPS} current={2}/>);
 
         expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 
     it('с обработчиком нажимаются пройденные и текущий, но не будущие', () => {
-        render(<Steps items={STEPS} current={2} onStepClick={() => undefined}/>);
+        render(<S items={STEPS} current={2} onStepClick={() => undefined}/>);
 
         expect(screen.getAllByRole('button')).toHaveLength(3);
     });
@@ -173,7 +199,7 @@ describe('Steps: нажимаемость', () => {
     it('обработчик получает номер и сам шаг', async () => {
         const user = userEvent.setup();
         const onStepClick = vi.fn();
-        render(<Steps items={STEPS} current={2} onStepClick={onStepClick}/>);
+        render(<S items={STEPS} current={2} onStepClick={onStepClick}/>);
 
         await user.click(screen.getByRole('button', {name: /Личные данные/}));
 
@@ -184,7 +210,7 @@ describe('Steps: нажимаемость', () => {
 
     it('выключенный шаг не нажимается', () => {
         render(
-            <Steps
+            <S
                 current={2}
                 onStepClick={() => undefined}
                 items={[{...STEPS[0], disabled: true}, STEPS[1], STEPS[2], STEPS[3]]}
@@ -206,7 +232,7 @@ describe('Steps: внутри Flow', () => {
     function Frame({children}: {children: React.ReactNode}) {
         return (
             <>
-                <Steps clickable/>
+                <S clickable/>
                 {children}
             </>
         );
@@ -249,7 +275,7 @@ describe('Steps: внутри Flow', () => {
                 initial={{}}
                 layout={({children}) => (
                     <>
-                        <Steps items={STEPS} current={3}/>
+                        <S items={STEPS} current={3}/>
                         {children}
                     </>
                 )}
@@ -265,7 +291,7 @@ describe('Steps: доступность', () => {
         for (const orientation of ['HORIZONTAL', 'VERTICAL'] as const) {
             for (const ident of [true, false] as const) {
                 const {container, unmount} = render(
-                    <Steps items={STEPS} current={1} orientation={orientation} ident={ident}/>,
+                    <S items={STEPS} current={1} orientation={orientation} ident={ident}/>,
                 );
 
                 expect((await axe.run(container, {rules: {'color-contrast': {enabled: false}}})).violations).toEqual([]);
@@ -276,7 +302,7 @@ describe('Steps: доступность', () => {
 
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        render(<Steps items={STEPS} current={1} onStepClick={() => undefined}/>);
+        render(<S items={STEPS} current={1} onStepClick={() => undefined}/>);
 
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();

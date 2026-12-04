@@ -177,6 +177,21 @@ interface SelectOwnProps<T> {
      * задана, сообщение браузера не показывается; снимается тоже снаружи.
      */
     error?: ReactNode
+    /**
+     * Значок-стрелка в углу поля. Декоративный (`aria-hidden`); без него
+     * угол пустует — собственного набора иконок библиотека не несёт.
+     */
+    arrowIcon?: ReactNode
+    /**
+     * Доступное имя кнопки, убирающей чипс (только `multi`). У `multi`
+     * обязательно — см. {@link SelectMultiProps.removeLabel}.
+     */
+    removeLabel?: (text: string) => string
+    /**
+     * Строка «сколько выбрано» для озвучки (только `multi`). У `multi`
+     * обязательно — см. {@link SelectMultiProps.countLabel}.
+     */
+    countLabel?: (count: number) => string
 }
 
 /** Пропсы варианта с одним значением. */
@@ -193,6 +208,19 @@ export interface SelectMultiProps<T> extends SelectOwnProps<T> {
     value?: ReadonlyArray<string | number>
     defaultValue?: ReadonlyArray<string | number>
     onChange?: (values: string[], items: T[]) => void
+    /**
+     * Доступное имя кнопки, убирающей выбранный чипс. Обязательно: это имя
+     * интерактивного контрола (`aria-label`), и забыть его нельзя.
+     * Получает текст элемента (`itemText`/`itemLabel`), возвращает строку —
+     * например `text => `Убрать ${text}``.
+     */
+    removeLabel: (text: string) => string
+    /**
+     * Сколько значений выбрано — строкой для озвучки (скрыта от глаз).
+     * Обязательно: компонент не несёт своей локали. Например
+     * `count => count === 0 ? 'ничего не выбрано' : `выбрано ${count}``.
+     */
+    countLabel: (count: number) => string
 }
 
 /**

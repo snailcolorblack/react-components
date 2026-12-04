@@ -160,7 +160,7 @@ describe('Dropdown', () => {
     });
 
     it('иконки по обе стороны подписи декоративны и не попадают в имя', () => {
-        setup([{label: 'Копировать', iconStart: <svg data-testid="start"/>, iconEnd: <svg data-testid="end"/>}]);
+        setup([{label: 'Копировать', startIcon: <svg data-testid="start"/>, endIcon: <svg data-testid="end"/>}]);
         const item = screen.getByRole('menuitem', {name: 'Копировать', hidden: true});
         const start = screen.getByTestId('start').parentElement!;
         const end = screen.getByTestId('end').parentElement!;

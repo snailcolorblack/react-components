@@ -251,10 +251,3 @@ Typography остаётся только для текста страниц. Д�
   `--scroll-fade` и `--scroll-thumb`. Если они где-то проставлены снаружи,
   там тоже нужна замена.
 * `.storybook/docs.css` — удалить вручную (в прошлый раз не удалось).
-
-## Опечатки в именах
-
-`src/components/Accoridon/` и `Popover/Popover.interfave.ts` — переименовать
-в `Accordion` и `Popover.interface.ts`. Трогает импорты в Accordion, Popover,
-Select, Dropdown и их истории; делать отдельным коммитом, чтобы diff
-переименования не смешался с правками.

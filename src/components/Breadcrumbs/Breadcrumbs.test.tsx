@@ -3,7 +3,22 @@ import axe from 'axe-core';
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Breadcrumbs} from './Breadcrumbs';
-import type {Crumb} from './Breadcrumbs.interface.ts';
+import type {BreadcrumbsLabels, BreadcrumbsProps, Crumb} from './Breadcrumbs.interface.ts';
+
+/* Демо-подписи живут в тесте: компонент собственной локали не несёт. */
+const LABELS: BreadcrumbsLabels = {
+    expand: 'Показать путь целиком',
+    collapse: 'Свернуть путь',
+};
+
+/** Обёртка с обязательными label/labels; подписи можно переопределять частично. */
+function B({
+               label = 'Хлебные крошки',
+               labels,
+               ...props
+           }: Omit<BreadcrumbsProps, 'label' | 'labels'> & {label?: string, labels?: Partial<BreadcrumbsLabels>}) {
+    return <Breadcrumbs label={label} labels={{...LABELS, ...labels}} {...props}/>;
+}
 
 /*
  * Разметка, имена, сворачивание и переходы. Чего здесь нет: самого
@@ -52,7 +67,7 @@ function shape(container: HTMLElement) {
 
 describe('Breadcrumbs: разметка', () => {
     it('это навигация со списком', () => {
-        const {container} = render(<Breadcrumbs items={PATH}/>);
+        const {container} = render(<B items={PATH}/>);
 
         expect(screen.getByRole('navigation', {name: 'Хлебные крошки'})).toBeInTheDocument();
         expect(container.querySelector('ol')).not.toBeNull();
@@ -60,13 +75,13 @@ describe('Breadcrumbs: разметка', () => {
     });
 
     it('имя навигации меняется: двух одинаковых ориентиров быть не должно', () => {
-        render(<Breadcrumbs items={PATH} label="Где вы находитесь"/>);
+        render(<B items={PATH} label="Где вы находитесь"/>);
 
         expect(screen.getByRole('navigation', {name: 'Где вы находитесь'})).toBeInTheDocument();
     });
 
     it('текущая страница — не ссылка, а текст с aria-current', () => {
-        const {container} = render(<Breadcrumbs items={PATH}/>);
+        const {container} = render(<B items={PATH}/>);
         const current = container.querySelector('[aria-current="page"]')!;
 
         expect(current.textContent).toBe('Март 2026');
@@ -77,7 +92,7 @@ describe('Breadcrumbs: разметка', () => {
     it('у последнего звена адрес не делает его ссылкой', () => {
         /* Ссылка на страницу, где ты уже стоишь, обещает переход,
            которого нет. */
-        render(<Breadcrumbs items={[{label: 'Главная', href: '/'}, {label: 'Тут', href: '/тут'}]}/>);
+        render(<B items={[{label: 'Главная', href: '/'}, {label: 'Тут', href: '/тут'}]}/>);
 
         expect(screen.queryByRole('link', {name: 'Тут'})).toBeNull();
     });
@@ -85,14 +100,14 @@ describe('Breadcrumbs: разметка', () => {
     it('звено без адреса остаётся текстом, а не пустой ссылкой', () => {
         /* Ссылка без href выпадает и из табуляции, и из дерева доступности:
            она не говорит «сюда нельзя», она просто исчезает. */
-        render(<Breadcrumbs items={[{label: 'Настройки'}, {label: 'Профиль'}]}/>);
+        render(<B items={[{label: 'Настройки'}, {label: 'Профиль'}]}/>);
 
         expect(screen.queryAllByRole('link')).toHaveLength(0);
         expect(screen.getByText('Настройки')).toBeInTheDocument();
     });
 
     it('разделители спрятаны от скринридера и не входят в имя ссылки', () => {
-        const {container} = render(<Breadcrumbs items={PATH} collapse={false}/>);
+        const {container} = render(<B items={PATH} collapse={false}/>);
         /* После каждого звена, кроме текущего, и после кнопки «…» —
            она тоже стоит в ряду и тоже отделена от соседа. */
         const marks = [...container.querySelectorAll('[aria-hidden="true"]')]
@@ -103,27 +118,27 @@ describe('Breadcrumbs: разметка', () => {
     });
 
     it('разделитель заменяется своим', () => {
-        const {container} = render(<Breadcrumbs items={PATH} separator="›" collapse={false}/>);
+        const {container} = render(<B items={PATH} separator="›" collapse={false}/>);
 
         expect(container.textContent).toContain('›');
         expect(container.textContent).not.toContain('/');
     });
 
     it('пустой путь не рисуется вовсе', () => {
-        const {container} = render(<Breadcrumbs items={[]}/>);
+        const {container} = render(<B items={[]}/>);
 
         expect(container.firstChild).toBeNull();
     });
 
     it('путь из одного звена — только текущая страница', () => {
-        const {container} = render(<Breadcrumbs items={[{label: 'Главная'}]}/>);
+        const {container} = render(<B items={[{label: 'Главная'}]}/>);
 
         expect(shape(container)).toBe('Главная');
         expect(screen.queryByRole('button')).toBeNull();
     });
 
     it('свой класс не вытесняет собственный', () => {
-        const {container} = render(<Breadcrumbs items={PATH} className="мой"/>);
+        const {container} = render(<B items={PATH} className="мой"/>);
         const node = container.firstElementChild as HTMLElement;
 
         expect(node.className).toContain('мой');
@@ -138,20 +153,20 @@ describe('Breadcrumbs: когда сворачивать', () => {
          * сколько бы в нём ни было звеньев. Спрятанного «всегда» нет —
          * есть только пометки порогов.
          */
-        const {container} = render(<Breadcrumbs items={PATH}/>);
+        const {container} = render(<B items={PATH}/>);
 
         expect(container.querySelector('[data-cut]')).toBeNull();
         expect(shape(container)).toBe('Главная …~ Банк~ Переводы~ Счета~ Выписки? Март 2026');
     });
 
     it('число прячет середину независимо от ширины', () => {
-        const {container} = render(<Breadcrumbs items={PATH} collapse={4}/>);
+        const {container} = render(<B items={PATH} collapse={4}/>);
 
         expect(shape(container)).toBe('Главная … Банк× Переводы× Счета× Выписки? Март 2026');
     });
 
     it('путь короче числа не сворачивается по количеству', () => {
-        const {container} = render(<Breadcrumbs items={PATH.slice(0, 4)} collapse={4}/>);
+        const {container} = render(<B items={PATH.slice(0, 4)} collapse={4}/>);
 
         /* Ни одного спрятанного «всегда»: остаётся только узкий порог,
            и кнопка помечена им же. */
@@ -160,7 +175,7 @@ describe('Breadcrumbs: когда сворачивать', () => {
     });
 
     it('сколько оставлять с краёв — пропами', () => {
-        const {container} = render(<Breadcrumbs items={PATH} collapse={4} head={2} tail={1}/>);
+        const {container} = render(<B items={PATH} collapse={4} head={2} tail={1}/>);
 
         /* «?» у Банка — это узкое место: там остаются только первое
            звено и текущее, сколько бы ни просили оставить по краям. */
@@ -168,7 +183,7 @@ describe('Breadcrumbs: когда сворачивать', () => {
     });
 
     it('collapse={false} не прячет ничего и ни при какой ширине', () => {
-        const {container} = render(<Breadcrumbs items={PATH} collapse={false}/>);
+        const {container} = render(<B items={PATH} collapse={false}/>);
 
         expect(container.querySelector('[data-cut]')).toBeNull();
         expect(container.querySelector('[data-mid]')).toBeNull();
@@ -181,7 +196,7 @@ describe('Breadcrumbs: когда сворачивать', () => {
          * «…» на месте единственного звена занимает ровно столько же
          * места и не выигрывает ничего, зато отнимает подпись.
          */
-        const {container} = render(<Breadcrumbs items={PATH.slice(0, 5)} collapse={4} head={1} tail={3}/>);
+        const {container} = render(<B items={PATH.slice(0, 5)} collapse={4} head={1} tail={3}/>);
 
         expect(container.querySelector('[data-cut]')).toBeNull();
     });
@@ -190,7 +205,7 @@ describe('Breadcrumbs: когда сворачивать', () => {
 describe('Breadcrumbs: кнопка «…»', () => {
     it('свёрнутый путь раскрывается и сворачивается обратно', async () => {
         const user = userEvent.setup();
-        const {container} = render(<Breadcrumbs items={PATH} collapse={4}/>);
+        const {container} = render(<B items={PATH} collapse={4}/>);
         const more = screen.getByRole('button', {name: 'Показать путь целиком'});
 
         expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -208,7 +223,7 @@ describe('Breadcrumbs: кнопка «…»', () => {
 
     it('раскрытие не уводит фокус: кнопка остаётся на месте', async () => {
         const user = userEvent.setup();
-        render(<Breadcrumbs items={PATH} collapse={4}/>);
+        render(<B items={PATH} collapse={4}/>);
 
         await user.click(screen.getByRole('button', {name: 'Показать путь целиком'}));
 
@@ -219,7 +234,7 @@ describe('Breadcrumbs: кнопка «…»', () => {
 
     it('работает с клавиатуры: это обычная кнопка', async () => {
         const user = userEvent.setup();
-        render(<Breadcrumbs items={PATH} collapse={4}/>);
+        render(<B items={PATH} collapse={4}/>);
 
         screen.getByRole('button').focus();
         await user.keyboard('{Enter}');
@@ -237,24 +252,24 @@ describe('Breadcrumbs: кнопка «…»', () => {
          * по ширине: @container здесь не вычисляется, а сами стили
          * применяются — кнопка с пометкой скрыта, как и задумано.
          */
-        const short = render(<Breadcrumbs items={PATH.slice(0, 3)}/>);
+        const short = render(<B items={PATH.slice(0, 3)}/>);
         expect(short.container.querySelector('[data-when="narrow"]')).not.toBeNull();
         expect(shape(short.container)).toBe('Главная …? Банк? Переводы');
         short.unmount();
 
-        const long = render(<Breadcrumbs items={PATH}/>);
+        const long = render(<B items={PATH}/>);
         expect(long.container.querySelector('[data-when="mid"]')).not.toBeNull();
     });
 
     it('прятать нечего — кнопки нет вовсе', () => {
-        const {container} = render(<Breadcrumbs items={PATH.slice(0, 2)}/>);
+        const {container} = render(<B items={PATH.slice(0, 2)}/>);
 
         expect(screen.queryByRole('button')).toBeNull();
         expect(shape(container)).toBe('Главная Банк');
     });
 
     it('подписи кнопки меняются', () => {
-        render(<Breadcrumbs items={PATH} collapse={4} labels={{expand: 'Show full path'}}/>);
+        render(<B items={PATH} collapse={4} labels={{expand: 'Show full path'}}/>);
 
         expect(screen.getByRole('button', {name: 'Show full path'})).toBeInTheDocument();
     });
@@ -264,7 +279,7 @@ describe('Breadcrumbs: переходы', () => {
     it('onNavigate приходит со звеном и его местом в пути', async () => {
         const user = userEvent.setup();
         const onNavigate = vi.fn((_item, _index, event: React.MouseEvent) => event.preventDefault());
-        render(<Breadcrumbs items={PATH} collapse={false} onNavigate={onNavigate}/>);
+        render(<B items={PATH} collapse={false} onNavigate={onNavigate}/>);
 
         await user.click(screen.getByRole('link', {name: 'Счета'}));
 
@@ -274,7 +289,7 @@ describe('Breadcrumbs: переходы', () => {
     });
 
     it('адрес остаётся в разметке: ссылку можно открыть в соседней вкладке', () => {
-        render(<Breadcrumbs items={PATH} collapse={false}/>);
+        render(<B items={PATH} collapse={false}/>);
 
         expect(screen.getByRole('link', {name: 'Банк'})).toHaveAttribute('href', '/bank');
     });
@@ -283,7 +298,7 @@ describe('Breadcrumbs: переходы', () => {
 describe('Breadcrumbs: доступность', () => {
     it('значок звена именем не становится', () => {
         render(
-            <Breadcrumbs
+            <B
                 collapse={false}
                 items={[{label: 'Главная', href: '/', icon: <svg/>}, {label: 'Тут'}]}
             />,
@@ -293,14 +308,14 @@ describe('Breadcrumbs: доступность', () => {
     });
 
     it('своё имя звена сильнее подписи', () => {
-        render(<Breadcrumbs collapse={false} items={[{label: 'KZ12…', href: '/a', 'aria-label': 'Счёт KZ12 3456'}, {label: 'Тут'}]}/>);
+        render(<B collapse={false} items={[{label: 'KZ12…', href: '/a', 'aria-label': 'Счёт KZ12 3456'}, {label: 'Тут'}]}/>);
 
         expect(screen.getByRole('link', {name: 'Счёт KZ12 3456'})).toBeInTheDocument();
     });
 
     it('проходит axe и свёрнутым, и раскрытым', async () => {
         const user = userEvent.setup();
-        const {container} = render(<Breadcrumbs items={PATH} collapse={4}/>);
+        const {container} = render(<B items={PATH} collapse={4}/>);
 
         expect((await axe.run(container, {rules: {'color-contrast': {enabled: false}}})).violations).toEqual([]);
 
@@ -311,7 +326,7 @@ describe('Breadcrumbs: доступность', () => {
 
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        render(<Breadcrumbs items={PATH}/>);
+        render(<B items={PATH}/>);
 
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();

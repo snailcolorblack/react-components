@@ -1,6 +1,15 @@
 import {Accordion} from './Accordion';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 
+/* Демо-значок: контент задаёт потребитель, библиотека его не несёт. */
+function Plus() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 2v12 M2 8h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+    );
+}
+
 const meta = {
     title: 'Раскрытие/Accordion',
     component: Accordion,
@@ -38,7 +47,7 @@ type Story = StoryObj<typeof meta>;
 export const Закрытый: Story = {
     render: args => (
         <Accordion {...args}>
-            <Accordion.Header>Заголовок</Accordion.Header>
+            <Accordion.Header icon={<Plus/>}>Заголовок</Accordion.Header>
             <Accordion.Content>Содержимое может быть любым: текст, поля, картинки.</Accordion.Content>
         </Accordion>
     ),
@@ -58,7 +67,7 @@ export const ТолькоОдинОткрыт: Story = {
         <div style={{display: 'grid', gap: '0.5rem', inlineSize: 'min(28rem, calc(100vw - 2rem))'}}>
             {['Первый', 'Второй', 'Третий'].map(title => (
                 <Accordion key={title} name="faq">
-                    <Accordion.Header>{title} раздел</Accordion.Header>
+                    <Accordion.Header icon={<Plus/>}>{title} раздел</Accordion.Header>
                     <Accordion.Content>Содержимое раздела «{title}».</Accordion.Content>
                 </Accordion>
             ))}
@@ -66,7 +75,7 @@ export const ТолькоОдинОткрыт: Story = {
     ),
 };
 
-/** Своя иконка вместо плюса. Она помечена aria-hidden и поворачивается при раскрытии. */
+/** Значок приходит пропом. Он помечен aria-hidden и поворачивается при раскрытии. */
 export const СвояИконка: Story = {
     render: () => (
         <Accordion>

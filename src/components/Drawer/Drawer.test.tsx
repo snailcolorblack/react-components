@@ -4,6 +4,18 @@ import {render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Drawer} from './Drawer';
 import {settle, shift} from './Drawer.drag.ts';
+import type {DrawerLabels, DrawerProps} from './Drawer.interface.ts';
+
+/* Демо-подписи ручки живут в тесте: компонент собственной локали не несёт. */
+const LABELS: DrawerLabels = {
+    handle: 'Размер панели',
+    hint: 'Стрелки меняют размер, Esc закрывает',
+};
+
+/** Обёртка с обязательными labels; их можно переопределять частично. */
+function D({labels, ...props}: Omit<DrawerProps, 'labels'> & {labels?: Partial<DrawerLabels>}) {
+    return <Drawer labels={{...LABELS, ...labels}} {...props}/>;
+}
 
 /*
  * Разметка, ступени, клавиатура и арифметика жеста. Чего здесь нет:
@@ -22,7 +34,7 @@ import {settle, shift} from './Drawer.drag.ts';
 
 describe('Drawer: разметка', () => {
     it('это модальный диалог с именем', () => {
-        render(<Drawer open onClose={() => undefined} label="Фильтры">Содержимое</Drawer>);
+        render(<D open onClose={() => undefined} label="Фильтры">Содержимое</D>);
 
         const panel = screen.getByRole('dialog', {name: 'Фильтры'});
 
@@ -32,7 +44,7 @@ describe('Drawer: разметка', () => {
 
     it('закрытая панель остаётся в разметке, но без open', () => {
         const {container} = render(
-            <Drawer open={false} onClose={() => undefined} label="Фильтры">Содержимое</Drawer>,
+            <D open={false} onClose={() => undefined} label="Фильтры">Содержимое</D>,
         );
 
         expect(container.querySelector('dialog')).not.toBeNull();
@@ -41,7 +53,7 @@ describe('Drawer: разметка', () => {
 
     it('край и вид уходят в атрибуты: по ним и рисует CSS', () => {
         const {container} = render(
-            <Drawer open onClose={() => undefined} side="end" variant="PLAIN" label="Меню">Текст</Drawer>,
+            <D open onClose={() => undefined} side="end" variant="PLAIN" label="Меню">Текст</D>,
         );
         const panel = container.querySelector('dialog')!;
 
@@ -50,17 +62,17 @@ describe('Drawer: разметка', () => {
     });
 
     it('у HANDLE есть ручка-кнопка, у PLAIN её нет', () => {
-        const withHandle = render(<Drawer open onClose={() => undefined} label="А">Текст</Drawer>);
+        const withHandle = render(<D open onClose={() => undefined} label="А">Текст</D>);
         expect(withHandle.container.querySelector('button')).not.toBeNull();
         withHandle.unmount();
 
-        const plain = render(<Drawer open onClose={() => undefined} variant="PLAIN" label="Б">Текст</Drawer>);
+        const plain = render(<D open onClose={() => undefined} variant="PLAIN" label="Б">Текст</D>);
         expect(plain.container.querySelector('button')).toBeNull();
     });
 
     it('размер ступени уходит переменной, а не числом в разметке', () => {
         const {container} = render(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</D>,
         );
 
         expect(container.querySelector('dialog')!.style.getPropertyValue('--drawer-size')).toBe('40vh');
@@ -68,7 +80,7 @@ describe('Drawer: разметка', () => {
 
     it('«full» переводится в полный размер', () => {
         const {container} = render(
-            <Drawer open onClose={() => undefined} snap={['full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['full']} label="А">Текст</D>,
         );
 
         expect(container.querySelector('dialog')!.style.getPropertyValue('--drawer-size')).toBe('100%');
@@ -80,9 +92,9 @@ describe('Drawer: ступени', () => {
         const user = userEvent.setup();
         const onSnapChange = vi.fn();
         const {container} = render(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} onSnapChange={onSnapChange} label="А">
+            <D open onClose={() => undefined} snap={['40vh', 'full']} onSnapChange={onSnapChange} label="А">
                 Текст
-            </Drawer>,
+            </D>,
         );
         const panel = container.querySelector('dialog')!;
 
@@ -99,7 +111,7 @@ describe('Drawer: ступени', () => {
     it('без ступеней нажатие на ручку закрывает', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
-        render(<Drawer open onClose={onClose} label="А">Текст</Drawer>);
+        render(<D open onClose={onClose} label="А">Текст</D>);
 
         await user.click(screen.getByRole('button'));
 
@@ -109,7 +121,7 @@ describe('Drawer: ступени', () => {
     it('стрелки с ручки двигают по ступеням', async () => {
         const user = userEvent.setup();
         const {container} = render(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</D>,
         );
         const panel = container.querySelector('dialog')!;
 
@@ -126,7 +138,7 @@ describe('Drawer: ступени', () => {
     it('стрелка вниз с нижней ступени закрывает', async () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
-        render(<Drawer open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</Drawer>);
+        render(<D open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</D>);
 
         screen.getByRole('button').focus();
         await user.keyboard('{ArrowDown}');
@@ -137,7 +149,7 @@ describe('Drawer: ступени', () => {
     it('у боковой панели стрелки горизонтальные', async () => {
         const user = userEvent.setup();
         const {container} = render(
-            <Drawer open onClose={() => undefined} side="end" snap={['18rem', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} side="end" snap={['18rem', 'full']} label="А">Текст</D>,
         );
         const panel = container.querySelector('dialog')!;
 
@@ -149,7 +161,7 @@ describe('Drawer: ступени', () => {
 
     it('открывается с заданной ступени', () => {
         const {container} = render(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} defaultSnap={1} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['40vh', 'full']} defaultSnap={1} label="А">Текст</D>,
         );
 
         expect(container.querySelector('dialog')!.style.getPropertyValue('--drawer-size')).toBe('100%');
@@ -168,15 +180,15 @@ describe('Drawer: закрытие', () => {
         const user = userEvent.setup();
         const onClose = vi.fn();
         const {container, rerender} = render(
-            <Drawer open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</D>,
         );
         const panel = container.querySelector('dialog')!;
 
         await user.click(screen.getByRole('button'));
         expect(panel.style.getPropertyValue('--drawer-size')).toBe('100%');
 
-        rerender(<Drawer open={false} onClose={onClose} snap={['40vh', 'full']} label="А">Текст</Drawer>);
-        rerender(<Drawer open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</Drawer>);
+        rerender(<D open={false} onClose={onClose} snap={['40vh', 'full']} label="А">Текст</D>);
+        rerender(<D open onClose={onClose} snap={['40vh', 'full']} label="А">Текст</D>);
 
         expect(panel.style.getPropertyValue('--drawer-size')).toBe('40vh');
     });
@@ -226,29 +238,29 @@ describe('Drawer: арифметика жеста', () => {
 describe('Drawer: доступность', () => {
     it('проходит axe', async () => {
         const {container} = render(
-            <Drawer open onClose={() => undefined} label="Фильтры">
+            <D open onClose={() => undefined} label="Фильтры">
                 <p>Содержимое панели</p>
-            </Drawer>,
+            </D>,
         );
 
         expect((await axe.run(container, {rules: {'color-contrast': {enabled: false}}})).violations).toEqual([]);
     });
 
     it('у ручки есть имя: без него это была бы безымянная кнопка', () => {
-        render(<Drawer open onClose={() => undefined} label="А">Текст</Drawer>);
+        render(<D open onClose={() => undefined} label="А">Текст</D>);
 
         expect(screen.getByRole('button', {name: 'Размер панели'})).toBeInTheDocument();
     });
 
     it('подписи ручки меняются', () => {
-        render(<Drawer open onClose={() => undefined} labels={{handle: 'Size'}} label="А">Текст</Drawer>);
+        render(<D open onClose={() => undefined} labels={{handle: 'Size'}} label="А">Текст</D>);
 
         expect(screen.getByRole('button', {name: 'Size'})).toBeInTheDocument();
     });
 
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        render(<Drawer open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</Drawer>);
+        render(<D open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</D>);
 
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();
@@ -281,7 +293,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
 
     it('ход панели — самая большая ступень, текущая уходит в отступ', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</D>,
         );
 
         expect(vars(panel)).toEqual({
@@ -294,7 +306,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
 
     it('на самой большой ступени отступа нет', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['full']} defaultSnap={0} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['full']} defaultSnap={0} label="А">Текст</D>,
         );
 
         expect(panel.style.getPropertyValue('--drawer-size')).toBe('100%');
@@ -307,7 +319,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
      */
     it('со ступенью auto ход не считается', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['auto', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['auto', 'full']} label="А">Текст</D>,
         );
 
         expect(vars(panel)).toEqual({size: 'auto', full: '', rest: '', max: ''});
@@ -315,7 +327,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
 
     it('одна ступень — прежний порядок, без хода и отступа', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['18rem']} side="end" label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['18rem']} side="end" label="А">Текст</D>,
         );
 
         expect(vars(panel)).toEqual({size: '18rem', full: '', rest: '', max: ''});
@@ -328,7 +340,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
      */
     it('ход во весь экран снимает предел высоты', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['full']} label="А">Текст</D>,
         );
 
         expect(panel.style.getPropertyValue('--drawer-max')).toBe('100%');
@@ -343,7 +355,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
     it('на неполной ступени список заперт, на полной листается', async () => {
         const user = userEvent.setup();
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['40vh', 'full']} label="А">Текст</D>,
         );
 
         expect(panel).toHaveAttribute('data-partial');
@@ -355,7 +367,7 @@ describe('Drawer: ступень — это сдвиг, а не размер', (
 
     it('со ступенью auto запирать нечего: панель ростом в ступень', () => {
         const panel = panelOf(
-            <Drawer open onClose={() => undefined} snap={['auto', 'full']} label="А">Текст</Drawer>,
+            <D open onClose={() => undefined} snap={['auto', 'full']} label="А">Текст</D>,
         );
 
         expect(panel).not.toHaveAttribute('data-partial');

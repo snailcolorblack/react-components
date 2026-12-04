@@ -1,0 +1,80 @@
+/* -------------------------------------------------------------------------- */
+/*  tokens.css — автономные дефолты токенов (едут в styles.css).              */
+/*                                                                            */
+/*  Регистрируем глобальные токены через @property с initial-value. Тогда     */
+/*  компонент работает БЕЗ глобального :root и без theme.css: голый           */
+/*  var(--base-gap) внутри calc() берёт значение из регистрации, а не делает  */
+/*  декларацию невалидной. theme.css и :root приложения просто перебивают     */
+/*  эти дефолты (set value > initial-value).                                  */
+/*                                                                            */
+/*  initial-value обязан быть computationally independent: для длин — px      */
+/*  (без vw/clamp), для цветов — конкретные значения без var(). Флюидные       */
+/*  (clamp) и брендовые версия живут в theme.css как оверрайд.                */
+/*                                                                            */
+/*  @property — Baseline Safari 16.4+/Chrome 85+, ниже порога Popover API,    */
+/*  на который опирается библиотека.                                          */
+/* -------------------------------------------------------------------------- */
+
+/* --- Ритм и размер -------------------------------------------------------- */
+@property --base-size { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --base-gap  { syntax: "<length>"; inherits: true; initial-value: 4px; }
+
+/* --- Типографическая шкала (Typography перекрывает её на своём узле) ------- */
+@property --font-size-12 { syntax: "<length>"; inherits: true; initial-value: 12px; }
+@property --font-size-14 { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --font-size-16 { syntax: "<length>"; inherits: true; initial-value: 16px; }
+@property --font-size-18 { syntax: "<length>"; inherits: true; initial-value: 18px; }
+@property --font-size-20 { syntax: "<length>"; inherits: true; initial-value: 20px; }
+@property --font-size-22 { syntax: "<length>"; inherits: true; initial-value: 22px; }
+@property --font-size-24 { syntax: "<length>"; inherits: true; initial-value: 24px; }
+@property --font-size-28 { syntax: "<length>"; inherits: true; initial-value: 28px; }
+@property --font-size-32 { syntax: "<length>"; inherits: true; initial-value: 32px; }
+@property --font-size-40 { syntax: "<length>"; inherits: true; initial-value: 40px; }
+
+/* --- Контейнер ------------------------------------------------------------ */
+@property --container-max     { syntax: "<length>"; inherits: true; initial-value: 1064px; }
+@property --container-padding { syntax: "<length>"; inherits: true; initial-value: 16px; }
+
+/* --- Поверхности ---------------------------------------------------------- */
+@property --base-color     { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 6%); }
+@property --base-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(202, 9%, 15%); }
+@property --base-color-300 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 28%); }
+@property --base-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(213, 10%, 20%); }
+
+/* --- Текст ---------------------------------------------------------------- */
+@property --contrast-color     { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 100%); }
+@property --contrast-color-100 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 100%); }
+@property --contrast-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(204, 22%, 95%); }
+@property --contrast-color-300 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 72%); }
+@property --contrast-color-400 { syntax: "<color>"; inherits: true; initial-value: hsl(202, 9%, 52%); }
+@property --contrast-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
+
+/* Полупрозрачные ступени — литералы белого, без var(). */
+@property --contrast-alpha-60 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 60%, transparent); }
+@property --contrast-alpha-40 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 40%, transparent); }
+@property --contrast-alpha-20 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 20%, transparent); }
+@property --contrast-alpha-10 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 10%, transparent); }
+@property --border-strong     { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 50%, transparent); }
+
+/* --- Семантика ------------------------------------------------------------ */
+@property --accent-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }
+@property --accent-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 40%); }
+@property --accent-contrast   { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
+
+@property --danger-color      { syntax: "<color>"; inherits: true; initial-value: hsl(2, 78%, 55%); }
+@property --danger-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(2, 78%, 65%); }
+
+@property --warning-color      { syntax: "<color>"; inherits: true; initial-value: hsl(27, 52%, 57%); }
+@property --warning-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(33, 70%, 64%); }
+
+@property --success-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }
+@property --success-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 40%); }
+
+/* --- Кривые перехода (универсальный syntax: easing-функции) --------------- */
+@property --ease-out    { syntax: "*"; inherits: true; initial-value: cubic-bezier(0, 0, .2, 1); }
+@property --ease-in-out { syntax: "*"; inherits: true; initial-value: cubic-bezier(.4, 0, .2, 1); }
+
+/* --- Палитра, на которую ссылаются отдельные компоненты напрямую ---------- */
+@property --blue-color-200   { syntax: "<color>"; inherits: true; initial-value: hsl(196, 53%, 53%); }
+@property --purple-color-100 { syntax: "<color>"; inherits: true; initial-value: hsl(239, 37%, 38%); }
+@property --purple-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(239, 37%, 58%); }

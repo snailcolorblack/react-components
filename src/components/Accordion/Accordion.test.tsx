@@ -63,14 +63,23 @@ describe('Accordion', () => {
         expect(screen.getByRole('heading', {level: 3, name: 'Заголовок'})).toBeInTheDocument();
     });
 
-    it('иконка скрыта от скринридера', () => {
+    it('переданная иконка скрыта от скринридера', () => {
+        const {container} = render(
+            <Accordion>
+                <Accordion.Header icon={<span>＋</span>}>Заголовок</Accordion.Header>
+            </Accordion>
+        );
+        const icon = container.querySelector('summary > div');
+        expect(icon).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('без пропа icon места под значок нет', () => {
         const {container} = render(
             <Accordion>
                 <Accordion.Header>Заголовок</Accordion.Header>
             </Accordion>
         );
-        const icon = container.querySelector('summary > div');
-        expect(icon).toHaveAttribute('aria-hidden', 'true');
+        expect(container.querySelector('summary > div')).toBeNull();
     });
 
     it('открывается с клавиатуры силами браузера', async () => {

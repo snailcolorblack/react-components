@@ -90,7 +90,7 @@
 /* -------------------------------------------------------------------------- */
 
 import type {CSSProperties} from "react";
-import type {PopoverPlacement, PopoverProps} from "./Popover.interfave.ts";
+import type {PopoverPlacement, PopoverProps} from "./Popover.interface.ts";
 import styles from './Popover.module.css'
 
 /*

@@ -3,6 +3,22 @@ import axe from 'axe-core';
 import {render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Pagination} from './Pagination';
+import type {PaginationLabels, PaginationProps} from './Pagination.interface';
+
+/* Демо-подписи живут в тесте: компонент собственной локали не несёт. */
+const LABELS: PaginationLabels = {
+    page: page => `Страница ${page}`,
+    first: 'Первая страница',
+    previous: 'Предыдущая страница',
+    next: 'Следующая страница',
+    last: 'Последняя страница',
+    status: (page, total) => `Страница ${page} из ${total}`,
+};
+
+/** Обёртка с обязательными label/labels, чтобы не повторять их в каждом тесте. */
+function P(props: Partial<PaginationProps> & Pick<PaginationProps, 'page' | 'total'>) {
+    return <Pagination label="Постраничная навигация" labels={LABELS} {...props}/>;
+}
 
 /*
  * Разметка, имена, арифметика номеров и выбор страницы. Чего здесь нет:
@@ -33,7 +49,7 @@ describe('Pagination: какие номера показаны', () => {
      * за узким окном или многоточие, которое его заменит.
      */
     function pages(page: number, total: number) {
-        const {container, unmount} = render(<Pagination page={page} total={total} arrows={false} edges={false}/>);
+        const {container, unmount} = render(<P page={page} total={total} arrows={false} edges={false}/>);
         const result = shape(container);
         unmount();
 
@@ -81,21 +97,21 @@ describe('Pagination: какие номера показаны', () => {
     });
 
     it('одна страница — навигации нет вовсе', () => {
-        const {container} = render(<Pagination page={1} total={1}/>);
+        const {container} = render(<P page={1} total={1}/>);
 
         expect(container).toBeEmptyDOMElement();
     });
 
     it('число соседей и краёв меняется пропами', () => {
         const {container} = render(
-            <Pagination page={10} total={20} siblings={1} boundaries={2} arrows={false} edges={false}/>,
+            <P page={10} total={20} siblings={1} boundaries={2} arrows={false} edges={false}/>,
         );
 
         expect(shape(container).join(' ')).toBe('1 2 … 9 10 11 … 19 20');
     });
 
     it('страница за пределами шкалы приводится к ближайшей', () => {
-        render(<Pagination page={99} total={5} arrows={false} edges={false}/>);
+        render(<P page={99} total={5} arrows={false} edges={false}/>);
 
         expect(screen.getByRole('button', {name: 'Страница 5'})).toHaveAttribute('aria-current', 'page');
     });
@@ -103,14 +119,14 @@ describe('Pagination: какие номера показаны', () => {
 
 describe('Pagination: ссылки и кнопки', () => {
     it('без href номера — кнопки', () => {
-        render(<Pagination page={2} total={5}/>);
+        render(<P page={2} total={5}/>);
 
         expect(screen.getByRole('button', {name: 'Страница 3'}).tagName).toBe('BUTTON');
         expect(screen.queryAllByRole('link')).toHaveLength(0);
     });
 
     it('с href номера — ссылки с настоящим адресом', () => {
-        render(<Pagination page={2} total={5} href={page => `/товары?с=${page}`}/>);
+        render(<P page={2} total={5} href={page => `/товары?с=${page}`}/>);
         const third = screen.getByRole('link', {name: 'Страница 3'});
 
         expect(third.tagName).toBe('A');
@@ -118,7 +134,7 @@ describe('Pagination: ссылки и кнопки', () => {
     });
 
     it('стрелки тоже ведут на свои страницы', () => {
-        render(<Pagination page={3} total={9} href={page => `/с/${page}`}/>);
+        render(<P page={3} total={9} href={page => `/с/${page}`}/>);
 
         expect(screen.getByRole('link', {name: 'Предыдущая страница'})).toHaveAttribute('href', '/с/2');
         expect(screen.getByRole('link', {name: 'Следующая страница'})).toHaveAttribute('href', '/с/4');
@@ -127,7 +143,7 @@ describe('Pagination: ссылки и кнопки', () => {
     });
 
     it('на первой странице «назад» и «в начало» — выключенные кнопки, а не ссылки без адреса', () => {
-        render(<Pagination page={1} total={9} href={page => `/с/${page}`}/>);
+        render(<P page={1} total={9} href={page => `/с/${page}`}/>);
         const back = screen.getByRole('button', {name: 'Предыдущая страница'});
 
         expect(back.tagName).toBe('BUTTON');
@@ -138,7 +154,7 @@ describe('Pagination: ссылки и кнопки', () => {
     });
 
     it('на последней выключены «вперёд» и «в конец»', () => {
-        render(<Pagination page={9} total={9}/>);
+        render(<P page={9} total={9}/>);
 
         expect(screen.getByRole('button', {name: 'Следующая страница'})).toBeDisabled();
         expect(screen.getByRole('button', {name: 'Последняя страница'})).toBeDisabled();
@@ -146,7 +162,7 @@ describe('Pagination: ссылки и кнопки', () => {
     });
 
     it('стрелки и края убираются пропами', () => {
-        render(<Pagination page={3} total={9} arrows={false} edges={false}/>);
+        render(<P page={3} total={9} arrows={false} edges={false}/>);
 
         expect(screen.queryByRole('button', {name: /страница$/i})).toBeNull();
     });
@@ -156,7 +172,7 @@ describe('Pagination: выбор страницы', () => {
     it('нажатие на номер отдаёт его наружу', async () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
-        render(<Pagination page={2} total={9} onChange={onChange}/>);
+        render(<P page={2} total={9} onChange={onChange}/>);
 
         await user.click(screen.getByRole('button', {name: 'Страница 4'}));
 
@@ -166,7 +182,7 @@ describe('Pagination: выбор страницы', () => {
     it('стрелки считают соседнюю страницу сами', async () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
-        render(<Pagination page={5} total={9} onChange={onChange}/>);
+        render(<P page={5} total={9} onChange={onChange}/>);
 
         await user.click(screen.getByRole('button', {name: 'Следующая страница'}));
         await user.click(screen.getByRole('button', {name: 'Предыдущая страница'}));
@@ -179,7 +195,7 @@ describe('Pagination: выбор страницы', () => {
     it('нажатие на текущую страницу ничего не вызывает', async () => {
         const onChange = vi.fn();
         const user = userEvent.setup();
-        render(<Pagination page={3} total={9} onChange={onChange}/>);
+        render(<P page={3} total={9} onChange={onChange}/>);
 
         await user.click(screen.getByRole('button', {name: 'Страница 3'}));
 
@@ -189,7 +205,7 @@ describe('Pagination: выбор страницы', () => {
     it('в режиме ссылок onChange приходит до перехода и его можно отменить', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn((_page, event: React.MouseEvent) => event.preventDefault());
-        render(<Pagination page={1} total={9} href={page => `/с/${page}`} onChange={onChange}/>);
+        render(<P page={1} total={9} href={page => `/с/${page}`} onChange={onChange}/>);
 
         await user.click(screen.getByRole('link', {name: 'Страница 2'}));
 
@@ -200,7 +216,7 @@ describe('Pagination: выбор страницы', () => {
 
 describe('Pagination: доступность', () => {
     it('это ориентир со своим именем и списком внутри', () => {
-        render(<Pagination page={3} total={9}/>);
+        render(<P page={3} total={9}/>);
         const nav = screen.getByRole('navigation', {name: 'Постраничная навигация'});
 
         expect(nav).toBeInTheDocument();
@@ -208,14 +224,14 @@ describe('Pagination: доступность', () => {
     });
 
     it('текущая страница помечена aria-current', () => {
-        render(<Pagination page={3} total={9}/>);
+        render(<P page={3} total={9}/>);
 
         expect(screen.getByRole('button', {name: 'Страница 3'})).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('button', {name: 'Страница 4'})).not.toHaveAttribute('aria-current');
     });
 
     it('имя номера содержит сам номер: иначе голосом её не назвать (WCAG 2.5.3)', () => {
-        render(<Pagination page={3} total={9}/>);
+        render(<P page={3} total={9}/>);
         const third = screen.getByRole('button', {name: 'Страница 4'});
 
         expect(third.textContent).toBe('4');
@@ -223,7 +239,7 @@ describe('Pagination: доступность', () => {
     });
 
     it('надпись «Страница 3 из 20» объявляется вместе с именем навигации', () => {
-        render(<Pagination page={3} total={20}/>);
+        render(<P page={3} total={20}/>);
         const nav = screen.getByRole('navigation');
         const described = document.getElementById(nav.getAttribute('aria-describedby') ?? '');
 
@@ -231,44 +247,50 @@ describe('Pagination: доступность', () => {
     });
 
     it('надпись убирается и делается своей', () => {
-        const {rerender} = render(<Pagination page={3} total={20} status={false}/>);
+        const {rerender} = render(<P page={3} total={20} status={false}/>);
         expect(screen.queryByText(/из 20/)).toBeNull();
 
-        rerender(<Pagination page={3} total={20} status={(page, total) => `${page} / ${total}`}/>);
+        rerender(<P page={3} total={20} status={(page, total) => `${page} / ${total}`}/>);
         expect(screen.getByText('3 / 20')).toBeInTheDocument();
     });
 
     it('многоточие скринридеру не читается', () => {
-        const {container} = render(<Pagination page={10} total={20}/>);
+        const {container} = render(<P page={10} total={20}/>);
         const gap = container.querySelector('[data-when]')?.firstElementChild;
 
         expect(gap).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('подписи меняются целиком', () => {
+    it('подписи задаются целиком, своей локалью', () => {
         render(
             <Pagination
                 page={3} total={9} label="Pages"
-                labels={{page: page => `Page ${page}`, next: 'Next page'}}
+                labels={{
+                    page: page => `Page ${page}`,
+                    first: 'First page',
+                    previous: 'Previous page',
+                    next: 'Next page',
+                    last: 'Last page',
+                    status: (page, total) => `Page ${page} of ${total}`,
+                }}
             />,
         );
 
         expect(screen.getByRole('navigation', {name: 'Pages'})).toBeInTheDocument();
         expect(screen.getByRole('button', {name: 'Page 4'})).toBeInTheDocument();
         expect(screen.getByRole('button', {name: 'Next page'})).toBeInTheDocument();
-        /* Не перечисленные остаются прежними. */
-        expect(screen.getByRole('button', {name: 'Предыдущая страница'})).toBeInTheDocument();
+        expect(screen.getByRole('button', {name: 'Previous page'})).toBeInTheDocument();
     });
 
     it('проходит axe', async () => {
-        const {container} = render(<Pagination page={10} total={20}/>);
+        const {container} = render(<P page={10} total={20}/>);
         const results = await axe.run(container, {rules: {'color-contrast': {enabled: false}}});
 
         expect(results.violations).toEqual([]);
     });
 
     it('ссылками тоже проходит axe', async () => {
-        const {container} = render(<Pagination page={10} total={20} href={page => `/с/${page}`}/>);
+        const {container} = render(<P page={10} total={20} href={page => `/с/${page}`}/>);
         const results = await axe.run(container, {rules: {'color-contrast': {enabled: false}}});
 
         expect(results.violations).toEqual([]);
@@ -276,7 +298,7 @@ describe('Pagination: доступность', () => {
 
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-        render(<Pagination page={5} total={40} href={page => `/с/${page}`}/>);
+        render(<P page={5} total={40} href={page => `/с/${page}`}/>);
 
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();
@@ -291,7 +313,7 @@ describe('Pagination: арифметика не ломается ни на од�
     it.each([2, 3, 5, 7, 9, 12, 20, 101])('всего %i страниц', total => {
         for (let page = 1; page <= total; page++) {
             const {container, unmount} = render(
-                <Pagination page={page} total={total} arrows={false} edges={false}/>,
+                <P page={page} total={total} arrows={false} edges={false}/>,
             );
             const items = shape(container);
             const pages = items

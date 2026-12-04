@@ -6,9 +6,13 @@ import {Drawer} from './Drawer';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import type {DrawerProps} from './Drawer.interface.ts';
 
+/* Демо-подписи ручки: контент и локаль задаёт потребитель. */
+const LABELS = {handle: 'Размер панели', hint: 'Стрелки меняют размер, Esc закрывает'};
+
 const meta = {
     title: 'Слои/Drawer',
     component: Drawer,
+    args: {labels: LABELS},
     parameters: {
         layout: 'centered',
         docs: {
@@ -60,6 +64,7 @@ function Demo({children, ...args}: Partial<DrawerProps>) {
                 onClose={() => setOpen(false)}
                 onSnapChange={index => setSnap(index)}
                 label={args.label ?? 'Панель'}
+                labels={args.labels ?? LABELS}
             >
                 {children}
             </Drawer>

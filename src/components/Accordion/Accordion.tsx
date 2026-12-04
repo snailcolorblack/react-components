@@ -58,7 +58,8 @@
 /*
  *  <Accordion.Header icon={<MyIcon/>}>…</Accordion.Header>
  *
- *  Своя вместо плюса. Иконка помечена aria-hidden и поворачивается на 45°
+ *  Значок приходит пропом; без него место значка пустует — собственного
+ *  набора иконок библиотека не несёт. Иконка помечена aria-hidden и поворачивается на 45°
  *  при раскрытии — поворот считается от исходного положения, так что крестик
  *  из плюса получается сам. Поворот несимметричной иконке снаружи не отменить:
  *  класс обёртки хеширует CSS-модуль, и до него не дотянуться. Передавайте
@@ -71,7 +72,6 @@
 /* -------------------------------------------------------------------------- */
 
 
-import {plusIcon} from "../../assets/icons/icon.tsx";
 import {Typography} from "../Typography/Typography.tsx";
 import type {AccordionProps, AccordionHeaderProps, AccordionContentProps} from "./Accordion.interface.ts";
 import styles from "./Accordion.module.css";
@@ -105,9 +105,11 @@ function AccordionHeader({
     return (
         <summary className={classes} {...props}>
             <Typography as={Title} className={styles.accordion_header__title}>{children}</Typography>
-            <div className={styles.icon} aria-hidden="true">
-                {icon ?? plusIcon}
-            </div>
+            {icon !== undefined && (
+                <div className={styles.icon} aria-hidden="true">
+                    {icon}
+                </div>
+            )}
         </summary>
     );
 }

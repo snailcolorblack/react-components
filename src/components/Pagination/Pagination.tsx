@@ -52,19 +52,9 @@
 /* -------------------------------------------------------------------------- */
 
 import {useId, type MouseEvent, type ReactNode} from 'react';
-import {arrowIcon, doubleArrowIcon} from '../../assets/icons/icon.tsx';
 import {Button} from '../Button/Button.tsx';
-import type {PaginationLabels, PaginationProps} from './Pagination.interface.ts';
+import type {PaginationProps} from './Pagination.interface.ts';
 import styles from './Pagination.module.css';
-
-const LABELS: PaginationLabels = {
-    page: page => `Страница ${page}`,
-    first: 'Первая страница',
-    previous: 'Предыдущая страница',
-    next: 'Следующая страница',
-    last: 'Последняя страница',
-    status: (page, total) => `Страница ${page} из ${total}`,
-};
 
 type Item =
     /* far — номер, который виден только на широком месте. */
@@ -89,15 +79,18 @@ function Pagination({
                         arrows = true,
                         edges = true,
                         status = true,
-                        label = 'Постраничная навигация',
-                        labels,
+                        label,
+                        labels: words,
+                        firstIcon,
+                        previousIcon,
+                        nextIcon,
+                        lastIcon,
                         className = '',
                         ...props
                     }: PaginationProps) {
 
     const statusId = useId();
 
-    const words = {...LABELS, ...labels};
     /* Страница за пределами шкалы — не повод ломаться: подсвечиваем ту,
        что ближе всего к ней, а разрывы считаем от неё же. */
     const here = Math.min(Math.max(Math.round(page), 1), Math.max(total, 1));
@@ -128,12 +121,12 @@ function Pagination({
             <ul className={styles.list}>
                 {edges && (
                     <li className={styles.item}>
-                        {step(1, words.first, styles.first, doubleArrowIcon)}
+                        {step(1, words.first, styles.first, firstIcon)}
                     </li>
                 )}
                 {arrows && (
                     <li className={styles.item}>
-                        {step(here - 1, words.previous, styles.previous, arrowIcon)}
+                        {step(here - 1, words.previous, styles.previous, previousIcon)}
                     </li>
                 )}
 
@@ -159,12 +152,12 @@ function Pagination({
 
                 {arrows && (
                     <li className={styles.item}>
-                        {step(here + 1, words.next, styles.next, arrowIcon)}
+                        {step(here + 1, words.next, styles.next, nextIcon)}
                     </li>
                 )}
                 {edges && (
                     <li className={styles.item}>
-                        {step(total, words.last, styles.last, doubleArrowIcon)}
+                        {step(total, words.last, styles.last, lastIcon)}
                     </li>
                 )}
             </ul>

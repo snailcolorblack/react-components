@@ -61,15 +61,19 @@ interface DrawerOwnProps {
     drag?: DrawerDrag
     /** Имя панели для скринридера. Или свяжите заголовок через `aria-labelledby`. */
     label?: string
-    /** Подписи ручки: их читает скринридер. */
-    labels?: Partial<DrawerLabels>
+    /**
+     * Подписи ручки (`HANDLE`): её доступное имя и подсказка. Обязательны —
+     * ручка по умолчанию есть, а её имя (`aria-label`) забыть нельзя;
+     * компонент не несёт своей локали.
+     */
+    labels: DrawerLabels
     children?: ReactNode
 }
 
 export interface DrawerLabels {
-    /** Имя ручки. */
+    /** Доступное имя ручки (`aria-label`). */
     handle: string
-    /** Подсказка о том, что делает нажатие. */
+    /** Подсказка о том, что делает нажатие (`title`). */
     hint: string
 }
 

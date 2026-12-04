@@ -11,10 +11,10 @@
 
 /* --- Кружок — рисунок, состояние — слово ---------------------------------- */
 /*
- *  Номер в кружке, галочка у пройденного и крест у шага с ошибкой
- *  спрятаны от скринридера: он и так читает список по порядку,
+ *  Номер в кружке и значки состояний (doneIcon, errorIcon — приходят
+ *  пропами) спрятаны от скринридера: он и так читает список по порядку,
  *  а «1» перед подписью только мешала бы. Состояние приходит текстом,
- *  невидимым глазами: «пройден», «текущий шаг», «ошибка».
+ *  невидимым глазами: labels.done / labels.current / labels.error.
  *
  *  Цвет при этом ничего не несёт в одиночку: у пройденного своя фигура
  *  (галочка), у ошибки своя (крест). В режиме высокого
@@ -40,17 +40,9 @@
 /* -------------------------------------------------------------------------- */
 
 import {use, type ReactNode} from 'react';
-import {crossIcon, successIcon} from '../../assets/icons/icon.tsx';
 import {FlowContext} from '../Flow/Flow.context.ts';
-import type {Step, StepState, StepsLabels, StepsProps} from './Steps.interface.ts';
+import type {Step, StepState, StepsProps} from './Steps.interface.ts';
 import styles from './Steps.module.css';
-
-const LABELS: StepsLabels = {
-    step: (index, total) => `Шаг ${index + 1} из ${total}`,
-    done: 'пройден',
-    current: 'текущий шаг',
-    error: 'ошибка',
-};
 
 function Steps({
                    items,
@@ -58,11 +50,12 @@ function Steps({
                    done,
                    orientation = 'HORIZONTAL',
                    ident = true,
-                   doneIcon = successIcon,
+                   doneIcon,
+                   errorIcon,
                    clickable,
                    onStepClick,
-                   label = 'Шаги',
-                   labels,
+                   label,
+                   labels: words,
                    className = '',
                    ...props
                }: StepsProps) {
@@ -70,7 +63,6 @@ function Steps({
     /* Процесс рядом или нет — шкала работает и так, и так. */
     const flow = use(FlowContext);
 
-    const words = {...LABELS, ...labels};
     const steps: Step[] = items ?? flow?.steps.map(step => ({
         name: step.name,
         label: step.title ?? step.name,
@@ -167,8 +159,8 @@ function Steps({
     /** Что в кружке: свой значок, галочка пройденного, общий значок, номер. */
     function face(step: Step, state: StepState, index: number): ReactNode {
         if (step.icon !== undefined) return step.icon;
-        if (state === 'error') return crossIcon;
-        if (state === 'done' && doneIcon !== false) return doneIcon;
+        if (state === 'error' && errorIcon !== undefined) return errorIcon;
+        if (state === 'done' && doneIcon !== undefined && doneIcon !== false) return doneIcon;
         if (ident !== true) return ident;
 
         return index + 1;

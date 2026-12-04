@@ -25,10 +25,19 @@ const DEPOSITS: Deposit[] = [
     {value: 3, name: 'save', visibleName: 'Накопительный', closed: true},
 ];
 
+/* Демо-значок стрелки и локаль multi: контент задаёт потребитель. */
+const arrow = (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+);
+const demoRemove = (text: string) => `Убрать ${text}`;
+const demoCount = (count: number) => count === 0 ? 'ничего не выбрано' : `выбрано ${count}`;
+
 const meta = {
     title: 'Формы/Select',
     component: Select,
-    args: {label: 'Выберите валюту', items: CURRENCIES},
+    args: {label: 'Выберите валюту', items: CURRENCIES, arrowIcon: arrow},
     argTypes: {variant: {control: 'inline-radio', options: ['single', 'multi']}},
     parameters: {
         docs: {description: {component: `Нативного \`<select>\` здесь нет: он стилизуется только через \`appearance: base-select\`,
@@ -76,7 +85,7 @@ export const СвояРазметкаПункта: StoryObj<typeof Select<Deposi
 
 /** Несколько значений: выбранное показано чипсами, список не закрывается. */
 export const Несколько: Story = {
-    render: () => <Select variant="multi" label="Выберите валюты" items={CURRENCIES}/>,
+    render: () => <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Выберите валюты" items={CURRENCIES}/>,
 };
 
 /** Управляемый снаружи: значение живёт в состоянии страницы. */
@@ -85,7 +94,7 @@ export const НесколькоСнаружи: Story = {
         const [value, setValue] = useState<string[]>(['Рубль']);
 
         return <>
-            <Select variant="multi" label="Выберите валюты" items={CURRENCIES}
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Выберите валюты" items={CURRENCIES}
                     value={value} onChange={setValue}/>
             <p>Выбрано: {value.join(', ') || '—'}</p>
         </>;
@@ -99,7 +108,7 @@ export const НесколькоСнаружи: Story = {
 export const ЧипсыПоСвоему: StoryObj<typeof Select<Deposit>> = {
     render: () => (
         <Select
-            variant="multi" label="Вид депозита" items={DEPOSITS}
+            variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Вид депозита" items={DEPOSITS}
             itemValue="value" itemText="visibleName"
             itemRender={item => <>{item.visibleName} <small>({item.name})</small></>}
             chipRender={item => <>{item.name}</>}
@@ -117,7 +126,7 @@ export const Выключенный: Story = {args: {defaultValue: 'Евро', d
 
 export const ВыключенныйСЧипсами: Story = {
     render: () => (
-        <Select variant="multi" label="Выберите валюты" items={CURRENCIES}
+        <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Выберите валюты" items={CURRENCIES}
                 defaultValue={['Рубль', 'Евро']} disabled/>
     ),
 };

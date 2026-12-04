@@ -21,6 +21,10 @@ const DEPOSITS: Deposit[] = [
 
 const STRINGS = ['Надёжный', 'Детский', 'Накопительный'];
 
+/* Демо-локаль multi: имя кнопки-чипса и строка «сколько выбрано». */
+const demoRemove = (text: string) => `Убрать ${text}`;
+const demoCount = (count: number) => count === 0 ? 'ничего не выбрано' : `выбрано ${count}`;
+
 /** Открыть список: у обоих вариантов это одна и та же кнопка. */
 async function openList() {
     await userEvent.click(screen.getByRole('combobox'));
@@ -235,7 +239,7 @@ describe('Select multi', () => {
     }
 
     it('триггер объявлен комбобоксом со списком', () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         // в имени кнопки подпись плюс счётчик: чипсы читаются отдельно
         const trigger = screen.getByRole('combobox', {name: 'Валюты ничего не выбрано'});
         expect(trigger.tagName).toBe('BUTTON');
@@ -244,7 +248,7 @@ describe('Select multi', () => {
     });
 
     it('пункты — option с aria-selected', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         const options = screen.getAllByRole('option');
         expect(options).toHaveLength(3);
@@ -252,7 +256,7 @@ describe('Select multi', () => {
     });
 
     it('выбирается несколько значений, список остаётся открытым', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         await userEvent.click(screen.getByRole('option', {name: 'Надёжный'}));
         await userEvent.click(screen.getByRole('option', {name: 'Детский'}));
@@ -262,7 +266,7 @@ describe('Select multi', () => {
     });
 
     it('повторный выбор снимает значение', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         await userEvent.click(screen.getByRole('option', {name: 'Надёжный'}));
         await userEvent.click(screen.getByRole('option', {name: 'Надёжный'}));
@@ -270,7 +274,7 @@ describe('Select multi', () => {
     });
 
     it('выбранное показано чипсами, крестик убирает значение', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         await userEvent.click(screen.getByRole('option', {name: 'Детский'}));
 
@@ -283,7 +287,7 @@ describe('Select multi', () => {
 
     it('chipRender рисует чипс отдельно от пункта списка', async () => {
         render(
-            <Select variant="multi" label="Валюты" items={DEPOSITS} itemValue="value" itemText="visibleName"
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={DEPOSITS} itemValue="value" itemText="visibleName"
                     itemRender={item => <span data-testid="row">{item.visibleName} ({item.name})</span>}
                     chipRender={item => <span data-testid="chip">{item.name}</span>}/>,
         );
@@ -296,7 +300,7 @@ describe('Select multi', () => {
 
     it('itemText даёт имя чипсу, когда подпись — разметка', async () => {
         render(
-            <Select variant="multi" label="Валюты" items={DEPOSITS} itemValue="value" itemText="visibleName"
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={DEPOSITS} itemValue="value" itemText="visibleName"
                     itemLabel={item => <><span aria-hidden="true">★</span>{' '}{item.visibleName}</>}/>,
         );
         await userEvent.click(screen.getByRole('combobox'));
@@ -307,7 +311,7 @@ describe('Select multi', () => {
 
     it('без itemText имя чипса падает на значение, а не пустеет', async () => {
         render(
-            <Select variant="multi" label="Валюты" items={DEPOSITS} itemValue="value"
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={DEPOSITS} itemValue="value"
                     itemLabel={item => <b>{item.visibleName}</b>}/>,
         );
         await userEvent.click(screen.getByRole('combobox'));
@@ -320,7 +324,7 @@ describe('Select multi', () => {
     it('каждое значение уходит в форму отдельным полем', async () => {
         render(
             <form>
-                <Select variant="multi" label="Валюты" name="currency" items={DEPOSITS}
+                <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" name="currency" items={DEPOSITS}
                         itemLabel="visibleName" itemValue="value"/>
             </form>,
         );
@@ -335,7 +339,7 @@ describe('Select multi', () => {
     });
 
     it('стрелки и Home/End ходят по списку', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         const option = (name: string) => screen.getByRole('option', {name});
 
@@ -353,7 +357,7 @@ describe('Select multi', () => {
     });
 
     it('пробел выбирает пункт с клавиатуры', async () => {
-        render(<Select variant="multi" label="Валюты" items={STRINGS}/>);
+        render(<Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}/>);
         await userEvent.click(screen.getByRole('combobox'));
         await userEvent.keyboard(' ');
         expect(screen.getByRole('option', {name: 'Надёжный'})).toHaveAttribute('aria-selected', 'true');
@@ -361,7 +365,7 @@ describe('Select multi', () => {
 
     it('недоступный пункт не выбирается', async () => {
         render(
-            <Select variant="multi" label="Вид" items={DEPOSITS}
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Вид" items={DEPOSITS}
                     itemLabel="visibleName" itemValue="value" itemDisabled="off"/>,
         );
         await userEvent.click(screen.getByRole('combobox'));
@@ -380,7 +384,7 @@ describe('Select multi', () => {
 
             return (
                 <>
-                    <Select variant="multi" label="Валюты" items={STRINGS}
+                    <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS}
                             value={value} onChange={setValue}/>
                     <output>{value.join(',')}</output>
                 </>
@@ -395,7 +399,7 @@ describe('Select multi', () => {
 
     it('defaultValue выбирает значения заранее', () => {
         render(
-            <Select variant="multi" label="Вид" items={DEPOSITS}
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Вид" items={DEPOSITS}
                     itemLabel="visibleName" itemValue="value" defaultValue={[2]}/>,
         );
         expect(screen.getByRole('button', {name: 'Убрать Детский'})).toBeInTheDocument();
@@ -403,7 +407,7 @@ describe('Select multi', () => {
 
     it('открытый список проходит axe', async () => {
         const {container} = render(
-            <Select variant="multi" label="Валюты" items={DEPOSITS}
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={DEPOSITS}
                     itemLabel="visibleName" itemValue="value" itemDisabled="off"/>,
         );
         await userEvent.click(screen.getByRole('combobox'));
@@ -414,7 +418,7 @@ describe('Select multi', () => {
     it('не шумит предупреждениями React', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
         render(
-            <Select variant="multi" label="Валюты" name="c" items={DEPOSITS}
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" name="c" items={DEPOSITS}
                     itemLabel="visibleName" itemValue="value" defaultValue={[1]}/>,
         );
         expect(error).not.toHaveBeenCalled();
@@ -455,7 +459,7 @@ describe('Select: выключенное поле', () => {
 
     it('чипсы не убираются', async () => {
         render(
-            <Select variant="multi" label="Валюты" items={STRINGS} defaultValue={['Детский']} disabled/>,
+            <Select variant="multi" removeLabel={demoRemove} countLabel={demoCount} label="Валюты" items={STRINGS} defaultValue={['Детский']} disabled/>,
         );
         const chip = screen.getByRole('button', {name: 'Убрать Детский'});
 

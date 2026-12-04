@@ -59,8 +59,13 @@
     --scroll-arrow-fg: var(--contrast-color);
     --scroll-arrow-border: var(--contrast-alpha-20);
     --scroll-arrow-radius: 50%;
-    --scroll-arrow-start-label: 'Назад';
-    --scroll-arrow-end-label: 'Вперёд';
+    /*
+     * Имена стрелок для скринридера приходят пропами startLabel/endLabel
+     * и ставятся инлайн (в кавычках) — своей локали у компонента нет.
+     * Запасные значения на случай, если стрелки включили без имён.
+     */
+    --scroll-arrow-start-label: '';
+    --scroll-arrow-end-label: '';
 
     /*
      * Полоса тонкая и бледная, но не спрятанная: scrollbar-width: none

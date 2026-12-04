@@ -5,6 +5,15 @@ import {Dialog} from '../Dialog/Dialog';
 import {Popover} from '../Popover/Popover';
 import {Alert} from './Alert';
 
+/* Демо-значок: контент задаёт потребитель, а не компонент. */
+function DemoIcon({name}: {name: string}) {
+    return (
+        <svg data-icon={name} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10l4 4 8-8" stroke="currentColor" strokeWidth="2" fill="none"/>
+        </svg>
+    );
+}
+
 describe('Alert', () => {
     it('по умолчанию не является живым регионом', () => {
         render(<Alert>Сообщение</Alert>);
@@ -15,17 +24,17 @@ describe('Alert', () => {
     });
 
     it('live + ERROR даёт assertive role="alert"', () => {
-        render(<Alert live variant="ERROR">Ошибка</Alert>);
+        render(<Alert live variant="ERROR" label="Ошибка.">Ошибка</Alert>);
         expect(screen.getByRole('alert')).toHaveTextContent('Ошибка');
     });
 
     it('live + остальные варианты дают polite role="status"', () => {
-        render(<Alert live variant="SUCCESS">Готово</Alert>);
+        render(<Alert live variant="SUCCESS" label="Готово.">Готово</Alert>);
         expect(screen.getByRole('status')).toHaveTextContent('Готово');
     });
 
     it('вариант уезжает в data-атрибут', () => {
-        render(<Alert variant="WARNING">Внимание</Alert>);
+        render(<Alert variant="WARNING" label="Предупреждение.">Внимание</Alert>);
         expect(screen.getByText('Внимание')).toHaveAttribute('data-variant', 'WARNING');
     });
 
@@ -66,24 +75,26 @@ describe('Popover', () => {
 
 describe('Alert: вариант не только цветом', () => {
     /*
-     * Замерено: до этой правки варианты различались только цветом рамки
-     * и фона — ::before был пуст. Цвет один смысл нести не может (WCAG 1.4.1),
-     * и в режиме высокого контраста система его подменяет.
+     * Замерено: до появления слова варианты различались только цветом рамки
+     * и фона. Цвет один смысл нести не может (WCAG 1.4.1), и в режиме высокого
+     * контраста система его подменяет. Слово важности приходит пропом `label`.
      */
-    it('у каждого варианта своё слово в озвучке', () => {
-        const {rerender} = render(<Alert variant="ERROR">Не сохранилось</Alert>);
+    it('переданное слово важности рендерится для каждого варианта', () => {
+        const {rerender} = render(<Alert variant="ERROR" label="Ошибка.">Не сохранилось</Alert>);
 
         expect(screen.getByText('Ошибка.')).toBeInTheDocument();
 
-        rerender(<Alert variant="WARNING">Скоро закончится</Alert>);
+        rerender(<Alert variant="WARNING" label="Предупреждение.">Скоро закончится</Alert>);
         expect(screen.getByText('Предупреждение.')).toBeInTheDocument();
 
-        rerender(<Alert variant="SUCCESS">Сохранено</Alert>);
+        rerender(<Alert variant="SUCCESS" label="Готово.">Сохранено</Alert>);
         expect(screen.getByText('Готово.')).toBeInTheDocument();
     });
 
     it('слово скрыто от глаз, а значок — от озвучки', () => {
-        const {container} = render(<Alert withIcon variant="ERROR">Не сохранилось</Alert>);
+        const {container} = render(
+            <Alert variant="ERROR" label="Ошибка." icon={<DemoIcon name="error"/>}>Не сохранилось</Alert>,
+        );
         const icon = container.querySelector('[aria-hidden="true"]');
 
         expect(icon?.querySelector('svg')).not.toBeNull();
@@ -92,14 +103,14 @@ describe('Alert: вариант не только цветом', () => {
     });
 
     it('без варианта ни значка, ни слова', () => {
-        const {container} = render(<Alert withIcon>Просто сообщение</Alert>);
+        const {container} = render(<Alert>Просто сообщение</Alert>);
 
         expect(container.querySelector('svg')).toBeNull();
-        expect(screen.queryByText(/Ошибка\.|Готово\.|Предупреждение\./)).toBeNull();
+        expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
     });
 
     it('слово остаётся и без значка: озвучке вариант по-прежнему слышен', () => {
-        const {container} = render(<Alert variant="ERROR">Не сохранилось</Alert>);
+        const {container} = render(<Alert variant="ERROR" label="Ошибка.">Не сохранилось</Alert>);
 
         expect(container.querySelector('svg')).toBeNull();
         expect(screen.getByText('Ошибка.')).toBeInTheDocument();
@@ -108,50 +119,31 @@ describe('Alert: вариант не только цветом', () => {
 
 describe('Alert: значок', () => {
     it('по умолчанию значка нет', () => {
-        const {container} = render(<Alert variant="SUCCESS">Сохранено</Alert>);
+        const {container} = render(<Alert variant="SUCCESS" label="Готово.">Сохранено</Alert>);
 
         expect(container.querySelector('svg')).toBeNull();
         expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
     });
 
-    it('withIcon показывает стандартный значок варианта', () => {
-        const {container, rerender} = render(<Alert withIcon variant="SUCCESS">Сохранено</Alert>);
-        const first = container.querySelector('svg')?.innerHTML;
-
-        expect(first).toBeDefined();
-
-        /* У каждого варианта свой силуэт: цвет в высоком контрасте
-           подменяет система, а форма остаётся. */
-        rerender(<Alert withIcon variant="ERROR">Не сохранилось</Alert>);
-        expect(container.querySelector('svg')?.innerHTML).not.toBe(first);
-    });
-
-    it('withIcon={false} оставляет плашку без значка', () => {
-        const {container} = render(<Alert withIcon={false} variant="WARNING">Скоро</Alert>);
-
-        expect(container.querySelector('svg')).toBeNull();
-    });
-
-    it('свой значок показывается и без withIcon', () => {
+    it('переданный значок показывается и скрыт от озвучки', () => {
         const {container} = render(
-            <Alert variant="SUCCESS" icon={<span data-testid="mine">!</span>}>Сохранено</Alert>,
+            <Alert variant="SUCCESS" label="Готово." icon={<DemoIcon name="ok"/>}>Сохранено</Alert>,
+        );
+        const icon = container.querySelector('[aria-hidden="true"]');
+
+        expect(icon?.querySelector('svg')).not.toBeNull();
+    });
+
+    it('значок — произвольный ReactNode, не только svg', () => {
+        render(
+            <Alert variant="SUCCESS" label="Готово." icon={<span data-testid="mine">!</span>}>Сохранено</Alert>,
         );
 
         expect(screen.getByTestId('mine')).toBeInTheDocument();
-        expect(container.querySelector('svg')).toBeNull();
     });
 
-    it('свой значок заменяет стандартный, а не добавляется к нему', () => {
-        const {container} = render(
-            <Alert withIcon variant="SUCCESS" icon={<span data-testid="mine">!</span>}>Сохранено</Alert>,
-        );
-
-        expect(screen.getByTestId('mine')).toBeInTheDocument();
-        expect(container.querySelector('svg')).toBeNull();
-    });
-
-    it('значок скрыт от озвучки: он повторяет слово', () => {
-        const {container} = render(<Alert withIcon variant="ERROR">Ошибка</Alert>);
+    it('значок работает и на нейтральной плашке', () => {
+        const {container} = render(<Alert icon={<DemoIcon name="info"/>}>Просто сообщение</Alert>);
 
         expect(container.querySelector('[aria-hidden="true"]')?.querySelector('svg')).not.toBeNull();
     });

@@ -49,6 +49,8 @@ function Scroll<T extends ElementType = 'div'>({
                                                    trap = false,
                                                    fade = false,
                                                    arrows = false,
+                                                   startLabel,
+                                                   endLabel,
                                                    bleed = false,
                                                    bar = true,
                                                    className = '',
@@ -134,6 +136,20 @@ function Scroll<T extends ElementType = 'div'>({
         node.style.setProperty('--scroll-bleed', padding);
     }, [axis, bleed, children]);
 
+    /*
+     * Имена стрелок — в CSS-переменные: их читает и ::scroll-button()
+     * через content, и фолбэк для движков без него. Строки оборачиваем
+     * в кавычки — в content переменная подставляется как <string>.
+     */
+    useLayoutEffect(() => {
+        const node = nodeRef.current;
+
+        if (node === null || !arrows) return;
+
+        node.style.setProperty('--scroll-arrow-start-label', JSON.stringify(startLabel));
+        node.style.setProperty('--scroll-arrow-end-label', JSON.stringify(endLabel));
+    }, [arrows, startLabel, endLabel]);
+
     return (
         <Component
             {...props}
@@ -151,7 +167,7 @@ function Scroll<T extends ElementType = 'div'>({
             data-bar={bar ? undefined : 'none'}
             tabIndex={standalone ? (given.tabIndex ?? 0) : given.tabIndex}
             role={standalone && ROLELESS.has(tag) ? (given.role ?? 'group') : given.role}
-            aria-label={label === undefined ? given['aria-label'] : String(label)}
+            aria-label={label === undefined ? given['aria-label'] : label}
             className={classes}
         >
             {children}

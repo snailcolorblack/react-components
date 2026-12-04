@@ -208,8 +208,8 @@ function Result() {
     return (
         <div style={{display: 'grid', gap: '1rem'}}>
             {status?.ok === true
-                ? <Alert variant="SUCCESS" withIcon>Application принята.</Alert>
-                : <Alert variant="ERROR" withIcon>{String(status?.reason ?? 'Что-то пошло не так.')}</Alert>}
+                ? <Alert variant="SUCCESS" label="Готово.">Application принята.</Alert>
+                : <Alert variant="ERROR" label="Ошибка.">{String(status?.reason ?? 'Что-то пошло не так.')}</Alert>}
         </div>
     );
 }

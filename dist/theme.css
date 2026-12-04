@@ -1,0 +1,141 @@
+/* -------------------------------------------------------------------------- */
+/*  theme.css — публичный токен-контракт пакета react-components.             */
+/*                                                                            */
+/*  Подключать по желанию: у компонентов есть собственные var()-дефолты,      */
+/*  поэтому без этого файла они работают автономно. Этот файл задаёт          */
+/*  канонические значения; приложение-потребитель переопределяет любой        */
+/*  токен своим :root.                                                        */
+/* -------------------------------------------------------------------------- */
+
+:root {
+    /* ---------------------------------------------------------------------- */
+    /*  Исходная палитра                                                      */
+    /*                                                                        */
+    /*  Ступени 100…400 — шкала светлоты, а не контраста: напрямую            */
+    /*  в компонентах не используются, только через семантический слой ниже.  */
+    /* ---------------------------------------------------------------------- */
+
+    --white: hsl(0, 0%, 100%);
+    --black: hsl(0, 0%, 6%);
+
+    --green-color-100: hsl(150, 100%, 27%);
+    --green-color-200: hsl(150, 100%, 37%);
+    --green-color-300: hsl(150, 100%, 40%);
+    --green-color-400: hsl(148, 60%, 62%);
+
+    --blue-color-100: hsl(196, 53%, 33%);
+    --blue-color-200: hsl(196, 53%, 53%);
+    --blue-color-300: hsl(196, 53%, 66%);
+
+    --purple-color-100: hsl(239, 37%, 38%);
+    --purple-color-200: hsl(239, 37%, 58%);
+    --purple-color-300: hsl(239, 37%, 68%);
+
+    --orange-color-100: hsl(27, 52%, 47%);
+    --orange-color-200: hsl(27, 52%, 57%);
+    --orange-color-300: hsl(27, 52%, 60%);
+    --orange-color-400: hsl(33, 70%, 64%);
+
+    --red-color-100: hsl(2, 78%, 45%);
+    --red-color-200: hsl(2, 78%, 55%);
+    --red-color-300: hsl(2, 78%, 65%);
+
+    /* ---------------------------------------------------------------------- */
+    /*  Поверхности                                                           */
+    /*                                                                        */
+    /*  base-color — страница, base-color-200 — всё, что лежит поверх неё:    */
+    /*  диалог, поповер, карточка. Разница светлоты создаёт ощущение слоя.    */
+    /* ---------------------------------------------------------------------- */
+
+    --base-color: var(--black);
+    --base-color-100: hsl(0, 0%, 0%);
+    --base-color-200: hsl(202, 9%, 15%);
+    --base-color-300: hsl(0, 0%, 28%);
+    --base-color-400: hsl(202, 9%, 42%);
+    --base-color-500: hsl(213, 10%, 20%);
+
+    /* ---------------------------------------------------------------------- */
+    /*  Текст                                                                 */
+    /*                                                                        */
+    /*  contrast-color-500 — тёмный: текст поверх светлой заливки             */
+    /*  (белая кнопка, яркий акцент), а не поверх страницы.                   */
+    /* ---------------------------------------------------------------------- */
+
+    --contrast-color: var(--white);
+    --contrast-color-100: hsl(0, 0%, 100%);
+    --contrast-color-200: hsl(204, 22%, 95%);
+    --contrast-color-300: hsl(0, 0%, 72%);
+    --contrast-color-400: hsl(202, 9%, 52%);
+    --contrast-color-500: hsl(0, 0%, 10%);
+
+    /* Полупрозрачные ступени — для рамок и подложек, проступающих сквозь    */
+    /* то, что под ними.                                                     */
+    --contrast-alpha-60: color-mix(in oklab, var(--contrast-color) 60%, transparent);
+    --contrast-alpha-40: color-mix(in oklab, var(--contrast-color) 40%, transparent);
+    --contrast-alpha-20: color-mix(in oklab, var(--contrast-color) 20%, transparent);
+    --contrast-alpha-10: color-mix(in oklab, var(--contrast-color) 10%, transparent);
+
+    /* Граница элемента управления: WCAG 1.4.11 требует 3:1, и 50% даёт это   */
+    /* и на странице, и на приподнятой поверхности.                          */
+    --border-strong: color-mix(in oklab, var(--contrast-color) 50%, transparent);
+
+    /* ---------------------------------------------------------------------- */
+    /*  Семантика                                                             */
+    /*                                                                        */
+    /*  Цвет заливки всегда идёт парой со своим цветом текста. -soft — тот же */
+    /*  тон, поднятый по светлоте: им пишут по тёмному фону.                  */
+    /* ---------------------------------------------------------------------- */
+
+    --accent-color: var(--green-color-200);
+    --accent-color-soft: var(--green-color-300);
+    --accent-contrast: var(--contrast-color-500);
+
+    --danger-color: var(--red-color-200);
+    --danger-color-soft: var(--red-color-300);
+
+    --warning-color: var(--orange-color-200);
+    --warning-color-soft: var(--orange-color-400);
+
+    --success-color: var(--green-color-200);
+    --success-color-soft: var(--green-color-300);
+
+    /* ---------------------------------------------------------------------- */
+    /*  Ритм, размер и движение                                              */
+    /*                                                                        */
+    /*  Единица ритма — clamp() ради флюида без медиа-запросов: растёт плавно */
+    /*  с шириной окна, оставаясь в разумных пределах.                        */
+    /* ---------------------------------------------------------------------- */
+
+    --base-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.05rem);
+    --base-gap: clamp(0.2rem, 0.18rem + 0.1vw, 0.3rem);
+
+    --border-width: 1px;
+    --ring-width: 2px;
+    --ring-offset: 2px;
+
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --duration-fast: .12s;
+    --ease-out: cubic-bezier(0, 0, .2, 1);
+    --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+}
+
+/*
+ * Просьба системы о большем контрасте. Компоненты красятся через эти токены,
+ * поэтому менять надо только их: полупрозрачное становится плотнее, вторичный
+ * текст приближается к основному, тонкие штрихи толще.
+ */
+@media (prefers-contrast: more) {
+    :root {
+        --contrast-alpha-60: color-mix(in oklab, var(--contrast-color) 90%, transparent);
+        --contrast-alpha-40: color-mix(in oklab, var(--contrast-color) 80%, transparent);
+        --contrast-alpha-20: color-mix(in oklab, var(--contrast-color) 60%, transparent);
+        --border-strong: var(--contrast-color);
+        --contrast-color-300: var(--contrast-color);
+        --contrast-color-400: var(--contrast-color-200);
+        --border-width: 2px;
+        --ring-width: 3px;
+    }
+}

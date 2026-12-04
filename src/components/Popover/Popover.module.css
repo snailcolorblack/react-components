@@ -13,9 +13,6 @@
 
 .popover {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --popover-max-width: 20rem;
-    --popover-min-width: 12rem;
-    --popover-min-height: 8rem;
 
     /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
     --popover-area: block-end span-inline-end;
@@ -29,16 +26,13 @@
     --anchor-width: auto;
 
     /*
-     * Цвета компонента объявлены здесь и только здесь. Перебить любой из них
-     * можно на самом элементе:
-     *   <Popover style={{'--popover-bg': 'var(--base-color-500)'}} />
-     *
-     * Без background-color и color поповер брал бы их из UA-стилей — то есть
-     * чёрным по белому на тёмной странице.
+     * Цветовые/размерные знобики (--popover-background/-foreground/-border/
+     * -max-width …) со своими дефолтами — на :root в component-tokens.css
+     * (@layer components). Перебить можно из :root, .класса или style:
+     *   <Popover style={{'--popover-background': 'var(--base-color-500)'}} />
+     * (Выше — служебные позиционные токены, их ставит компонент; снаружи
+     * не задавать.) Без background-color и color поповер брал бы их из UA-стилей.
      */
-    --popover-bg: var(--base-color-200);
-    --popover-fg: var(--contrast-color);
-    --popover-border: var(--contrast-alpha-20);
 
     /*
      * Якорь по умолчанию — неявный, его назначает браузер. Объявлен здесь, а не
@@ -48,12 +42,7 @@
     --popover-anchor: auto;
 
     /* Отступ до кнопки. */
-    --popover-gap: calc(var(--base-gap) * 2);
     /* Отступ до края экрана: окно не должно липнуть к границе вьюпорта. */
-    --popover-inset: var(--base-size);
-    --popover-duration: 0.24s;
-    --popover-fade: 0.18s;
-    --popover-scale: 0.85;
 
     /*
      * gap здесь не работает и оставлен нарочно не был: у .popover нет ни
@@ -65,8 +54,8 @@
     padding: var(--base-size);
     border: var(--border-width, 1px) solid var(--popover-border);
     border-radius: var(--base-gap);
-    color: var(--popover-fg);
-    background-color: var(--popover-bg);
+    color: var(--popover-foreground);
+    background-color: var(--popover-background);
 
     opacity: 0;
     scale: var(--popover-scale);

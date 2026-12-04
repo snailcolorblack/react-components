@@ -7,11 +7,8 @@
 /* -------------------------------------------------------------------------- */
 
 .drawer {
-    --drawer-size: auto;
-    --drawer-max: 90dvh;
-    --drawer-duration: 0.3s;
-    --drawer-radius: calc(var(--base-gap) * 4);
-    --drawer-bg: var(--base-color-200);
+    /* Темизируемые знобики (--drawer-background и пр.) с дефолтами — на :root
+       в component-tokens.css (@layer components). Ниже — служебные/вычисляемые. */
     /* Сдвиг под пальцем. Ставится в обработчике и снимается на отпускании. */
     --drawer-drag: 0px;
     /*
@@ -32,7 +29,7 @@
     max-block-size: none;
 
     color: inherit;
-    background-color: var(--drawer-bg);
+    background-color: var(--drawer-background);
 
     /*
      * Выезд и уход целиком на CSS. @starting-style даёт кадр до показа,

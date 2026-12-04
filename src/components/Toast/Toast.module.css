@@ -8,11 +8,6 @@
 /* -------------------------------------------------------------------------- */
 
 .region {
-    --toast-inset: var(--base-size);
-    --toast-gap: calc(var(--base-gap) * 2);
-    --toast-width: 24rem;
-    --toast-duration: 0.16s;
-    --toast-shift: calc(var(--base-gap) * 2);
 
     position: fixed;
     inset: auto;

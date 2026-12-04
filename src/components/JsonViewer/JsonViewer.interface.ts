@@ -78,8 +78,8 @@ export interface JsonViewerLabels {
  *
  * | Переменная            | Что меняет                 |
  * |-----------------------|----------------------------|
- * | `--json-bg`           | фон                        |
- * | `--json-fg`           | цвет ключей и скобок       |
+ * | `--json-background`           | фон                        |
+ * | `--json-foreground`           | цвет ключей и скобок       |
  * | `--json-string`       | цвет строк                 |
  * | `--json-number`       | цвет чисел                 |
  * | `--json-boolean`      | цвет true/false            |

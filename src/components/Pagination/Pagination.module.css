@@ -7,13 +7,9 @@
 
 .pagination {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --pagination-icon-size: 1.25rem;
 
-    --pagination-gap: var(--base-gap);
     /* Сторона кнопки. WCAG 2.5.8 требует цель не меньше 24×24; берём
        с запасом под палец. */
-    --pagination-size: 2.25rem;
-    --pagination-status: var(--contrast-alpha-60, currentColor);
 
     /*
      * Коробка объявлена контейнером: по её ширине, а не по ширине окна,

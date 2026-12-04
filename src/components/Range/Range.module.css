@@ -25,31 +25,22 @@
 
 .range {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --range-radius: 999px;
-    --range-thumb-border: 2px;
 
     /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
     --range-from: 0;
     --range-to: 0;
     --range-at: 0;
 
-    --range-track: 4px;
-    --range-thumb: 1.25rem;
-    --range-tick: 4px;
 
     /*
      * Ширина, ниже которой ползунком неудобно пользоваться. Это не жёсткий
      * размер: в контейнере уже этого значения ползунок всё равно сожмётся
      * (см. grid-template-columns ниже).
      */
-    --range-min: 16rem;
 
-    --range-track-bg: var(--border-strong);
-    --range-fill: var(--accent-color-soft);
-    --range-thumb-bg: var(--accent-color-soft);
-    --range-thumb-ring: var(--base-color-200);
-    --range-ring: var(--accent-color-soft);
-    --range-duration: 0.12s;
+    /* Темизируемые знобики (--range-fill/-thumb-ring/-track-background …) —
+       на :root в component-tokens.css (@layer components). Выше — служебные
+       (--range-from/to/at ставит компонент) и вычисляемые. */
 
     /*
      * Место на дорожке считается от доли, а не от пикселей: так ширина
@@ -129,7 +120,7 @@
  */
 .track {
     inset-inline: calc(var(--range-thumb) / 2);
-    background-color: var(--range-track-bg);
+    background-color: var(--range-track-background);
 }
 
 .fill {
@@ -166,7 +157,7 @@
     block-size: var(--range-tick);
     translate: 0 -50%;
     border-radius: 50%;
-    background-color: var(--range-track-bg);
+    background-color: var(--range-track-background);
     pointer-events: none;
 }
 
@@ -190,7 +181,7 @@
 
     border: var(--range-thumb-border) solid var(--range-thumb-ring);
     border-radius: 50%;
-    background-color: var(--range-thumb-bg);
+    background-color: var(--range-thumb-background);
     pointer-events: none;
 
     transition:
@@ -384,7 +375,7 @@
 
 .range[data-disabled] {
     --range-fill: var(--contrast-alpha-20);
-    --range-thumb-bg: var(--contrast-alpha-20);
+    --range-thumb-background: var(--contrast-alpha-20);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -397,9 +388,9 @@
 
 @media (forced-colors: active) {
     .range {
-        --range-track-bg: CanvasText;
+        --range-track-background: CanvasText;
         --range-fill: Highlight;
-        --range-thumb-bg: Highlight;
+        --range-thumb-background: Highlight;
         --range-thumb-ring: Canvas;
         --range-ring: Highlight;
     }
@@ -410,8 +401,8 @@
 
     .range[data-disabled] {
         --range-fill: GrayText;
-        --range-thumb-bg: GrayText;
-        --range-track-bg: GrayText;
+        --range-thumb-background: GrayText;
+        --range-track-background: GrayText;
     }
 }
 

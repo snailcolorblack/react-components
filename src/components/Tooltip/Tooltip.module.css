@@ -8,7 +8,6 @@
 
 .tooltip {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --tooltip-max-width: 16rem;
 
     /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
     --tooltip-anchor: auto;
@@ -22,22 +21,19 @@
     --anchor-sign-y: 0;
 
     /*
-     * Цвета объявлены здесь и только здесь. Перебить можно на элементе:
-     *   <Tooltip style={{'--tooltip-bg': 'var(--base-color-500)'}} …/>
+     * Цветовые/размерные знобики (--tooltip-background/-foreground/-border/
+     * -max-width …) со своими дефолтами — на :root в component-tokens.css
+     * (@layer components). Перебить можно из :root, .класса или style:
+     *   <Tooltip style={{'--tooltip-background': 'var(--base-color-500)'}} …/>
+     * (Выше — служебные позиционные токены, их ставит компонент.)
      */
-    --tooltip-bg: var(--base-color-500);
-    --tooltip-fg: var(--contrast-color);
-    --tooltip-border: var(--contrast-alpha-20);
 
-    --tooltip-gap: var(--base-gap);
-    --tooltip-inset: var(--base-size);
-    --tooltip-duration: 0.14s;
 
     padding: var(--base-gap) calc(var(--base-gap) * 2);
     border: var(--border-width, 1px) solid var(--tooltip-border);
     border-radius: var(--base-gap);
-    color: var(--tooltip-fg);
-    background-color: var(--tooltip-bg);
+    color: var(--tooltip-foreground);
+    background-color: var(--tooltip-background);
     font-size: var(--font-size-14, 0.875rem);
 
     /*

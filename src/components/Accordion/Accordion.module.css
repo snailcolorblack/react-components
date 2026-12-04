@@ -4,30 +4,12 @@
 
 .accordion {
     /*
-     * Цвета компонента объявлены здесь и только здесь — ниже по файлу
-     * глобальных токенов нет. Перебить любой из них можно на самом элементе:
+     * Знобики (--accordion-title/-accent/-duration/-divider …) со своими
+     * дефолтами объявлены на :root в component-tokens.css (@layer components)
+     * и перебиваются из :root, .класса или style на элементе:
      *   <Accordion style={{'--accordion-accent': 'var(--blue-color-200)'}} />
-     *
-     * Дочерние правила берут их наследованием: кастомные свойства наследуются,
-     * поэтому .accordion_header и .accordion_content видят то, что объявлено
-     * на .accordion, без повторного объявления.
+     * Дочерние правила видят их наследованием.
      */
-    --accordion-title: var(--contrast-color-200);
-    --accordion-content: var(--contrast-color-300);
-    --accordion-divider: var(--base-color-300);
-
-    /* Цвет раскрытого заголовка и подсветки на ховере. */
-    --accordion-accent: var(--accent-color);
-    --accordion-accent-hover: var(--accent-color-soft);
-    --accordion-ring: var(--accent-color-soft);
-
-    --accordion-duration: 0.3s;
-    --accordion-fade-out: 0.15s;
-    --accordion-fade-in: 0.25s;
-    --accordion-hover-duration: 0.2s;
-    --accordion-title-size: clamp(calc(var(--base-size) * 1.25), 4vw, calc(var(--base-size) * 2));
-    --accordion-title-weight: var(--font-weight-medium, 500);
-
     display: block;
     inline-size: 100%;
     padding-block: calc(var(--base-gap) * 3);

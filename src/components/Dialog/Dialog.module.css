@@ -1,22 +1,10 @@
 .dialog {
-    /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --dialog-width: 32rem;
-
-    --dialog-duration: 0.24s;
-    --dialog-fade: 0.18s;
-    --dialog-scale: 0.85;
-
     /*
-     * Цвета компонента объявлены здесь и только здесь. Перебить любой из них
-     * можно на самом элементе:
-     *   <Dialog style={{'--dialog-bg': 'var(--base-color-500)'}} />
+     * Знобики (--dialog-width/-background/-foreground/-border/-backdrop …) со
+     * своими дефолтами объявлены на :root в component-tokens.css (@layer
+     * components). Перебить любой можно из :root, .класса или style:
+     *   <Dialog style={{'--dialog-background': 'var(--base-color-500)'}} />
      */
-    --dialog-bg: var(--base-color-200);
-    --dialog-fg: var(--contrast-color);
-    --dialog-border: var(--contrast-alpha-20);
-    --dialog-backdrop: rgb(0 0 0 / 0.6);
-
-
     inline-size: min(var(--dialog-width), 100% - var(--base-size) * 2);
     max-block-size: min(85dvb, 100% - var(--base-size) * 2);
     overflow: auto;
@@ -26,10 +14,10 @@
     padding: var(--base-size);
     border: var(--border-width, 1px) solid var(--dialog-border);
     border-radius: var(--base-gap);
-    color: var(--dialog-fg);
+    color: var(--dialog-foreground);
     /* Приподнятая поверхность, а не цвет страницы: диалог держится на
        разнице светлоты, а не на одной рамке. */
-    background-color: var(--dialog-bg);
+    background-color: var(--dialog-background);
 
     opacity: 0;
     scale: var(--dialog-scale);

@@ -50,7 +50,7 @@ interface WrapperOwnProps<T extends ElementType> {
  * |---------------------|-------------------------------|
  * | `--wrapper-padding` | внутренние отступы            |
  * | `--wrapper-radius`  | скругление                    |
- * | `--wrapper-bg`      | фон                           |
+ * | `--wrapper-background`      | фон                           |
  *
  * Отступ по умолчанию гибкий: `clamp(1rem, 3cqi, 2rem)`. Единица `cqi` —
  * доля ширины внешнего контейнера, а не окна: блок в узкой колонке

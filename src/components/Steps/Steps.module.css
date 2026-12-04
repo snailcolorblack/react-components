@@ -7,17 +7,7 @@
 
 .steps {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --steps-duration: 0.16s;
 
-    --steps-size: 2rem;
-    --steps-line: 2px;
-    --steps-gap: var(--base-gap);
-    --steps-done: var(--accent-color, #22c55e);
-    --steps-current: var(--accent-color, #22c55e);
-    --steps-next: var(--contrast-alpha-40, #888);
-    --steps-error: var(--danger-color-soft, #ef4444);
-    --steps-label: var(--contrast-color, currentColor);
-    --steps-note: var(--contrast-alpha-60, currentColor);
 
     container: steps / inline-size;
     box-sizing: border-box;

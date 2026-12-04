@@ -41,7 +41,7 @@
 /* --- Оформление ----------------------------------------------------------- */
 /*
  *  Переменные — на самом меню:
- *      <Dropdown style={{'--popover-bg': 'var(--base-color-300)',
+ *      <Dropdown style={{'--popover-background': 'var(--base-color-300)',
  *                        '--dropdown-danger': 'var(--warning-color)'}}/>
  *
  *  Значением может быть цвет или другая переменная, но не inherit:

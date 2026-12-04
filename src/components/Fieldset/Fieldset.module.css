@@ -6,9 +6,6 @@
 /* -------------------------------------------------------------------------- */
 
 .fieldset {
-    --fieldset-gap: calc(var(--base-gap) * 2);
-    --fieldset-legend-gap: calc(var(--base-gap) * 2);
-    --fieldset-legend-color: var(--contrast-color);
 
     /*
      * У fieldset min-inline-size равен min-content, а не нулю, и это не

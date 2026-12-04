@@ -25,7 +25,6 @@
 
 .field {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --select-option-size: 2.25rem;
 
     /*
      * Ручки для начинки. Внутренние классы захешированы модулем и снаружи
@@ -38,13 +37,6 @@
      *
      * Всё, что ниже, — значения по умолчанию, а не жёсткая раскладка.
      */
-    --select-chip-gap: var(--base-gap);
-    --select-chip-padding: 0 calc(var(--base-gap) * 2);
-    --select-chip-radius: var(--field-radius);
-    --select-chip-border: 1px solid var(--field-border-active);
-    --select-chip-bg: transparent;
-    --select-chip-bg-hover: var(--contrast-alpha-10);
-    --select-chip-size: var(--font-size-14, 0.875rem);
 
     /*
      * Потолок списка и высота растушёвки у его краёв. Потолок фиксированный:
@@ -52,12 +44,6 @@
      * бы от того, в каком месте страницы стоит поле, и один и тот же Select
      * вверху и внизу формы выглядел бы по-разному.
      */
-    --select-list-max: 18rem;
-    --select-option-gap: calc(var(--base-gap) * 2);
-    --select-option-padding: calc(var(--base-gap) * 2) calc(var(--base-gap) * 3);
-    --select-option-radius: var(--base-gap);
-    --select-option-bg-hover: var(--contrast-alpha-10);
-    --select-arrow-size: 1.25rem;
 
     /* Место справа под стрелку. */
     padding-inline-end: calc(var(--base-size) * 3);
@@ -265,7 +251,7 @@
  */
 .option:where(:focus, :hover):not([aria-disabled="true"]) {
     outline: none;
-    background-color: var(--select-option-bg-hover);
+    background-color: var(--select-option-background-hover);
 }
 
 .option:where(:focus-visible) {
@@ -318,15 +304,15 @@
     border-radius: var(--select-chip-radius);
     font: inherit;
     font-size: var(--select-chip-size);
-    color: var(--field-fg);
-    background-color: var(--select-chip-bg);
+    color: var(--field-foreground);
+    background-color: var(--select-chip-background);
     cursor: pointer;
 
     transition: background-color var(--field-duration) var(--ease-in-out);
 }
 
 .chip:hover {
-    background-color: var(--select-chip-bg-hover);
+    background-color: var(--select-chip-background-hover);
 }
 
 .chip:focus-visible {

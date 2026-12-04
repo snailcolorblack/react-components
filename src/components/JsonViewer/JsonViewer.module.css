@@ -7,26 +7,14 @@
 /* -------------------------------------------------------------------------- */
 
 .viewer {
-    /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --json-action-size: 1.75rem;
-    --json-action-border: var(--contrast-alpha-20);
-    --json-row-size: 1.5rem;
-
-    --json-bg: var(--base-color-200);
-    --json-fg: var(--contrast-alpha-60, currentColor);
-    --json-string: var(--accent-color-soft, #ff9d47);
-    --json-number: var(--warning-color-soft, #4760ff);
-    --json-boolean: var(--danger-color-soft, #c678dd);
-    /* 40% даёт на приподнятом фоне дерева 3.64:1, а текст требует 4.5:1. */
-    --json-null: var(--contrast-alpha-60, #aaa);
-    --json-indent: 1.25rem;
-    --json-radius: var(--base-gap, 4px);
+    /* Знобики (--json-background/-foreground/-string/-null …) с дефолтами —
+       на :root в component-tokens.css (@layer components). */
 
     box-sizing: border-box;
     display: grid;
     gap: var(--base-gap);
     min-inline-size: 0;
-    color: var(--json-fg);
+    color: var(--json-foreground);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -74,7 +62,7 @@
     overflow: auto;
 
     border-radius: calc(var(--json-radius) * 2);
-    background-color: var(--json-bg);
+    background-color: var(--json-background);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: var(--font-size-14, 0.875rem);
     line-height: 1.5;
@@ -202,7 +190,7 @@
 /* -------------------------------------------------------------------------- */
 
 .name {
-    color: var(--json-fg);
+    color: var(--json-foreground);
 }
 
 .colon,

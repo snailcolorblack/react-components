@@ -1,7 +1,5 @@
 .button {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --button-spinner-width: 2px;
-    --button-spin-duration: 0.7s;
 
     /*
      * Акцент приходит парой: заливка и цвет текста на ней. Раньше подпись
@@ -11,24 +9,12 @@
      *   <Button style={{'--button-accent': 'var(--purple-color-100)',
      *                   '--button-accent-contrast': 'var(--contrast-color)'}} />
      */
-    --button-accent: var(--accent-color);
-    --button-accent-contrast: var(--contrast-color-100);
     /* Тот же тон, поднятый по светлоте: им пишут по тёмному фону, где сама
        заливка была бы слишком тёмной для текста. */
-    --button-accent-text: var(--accent-color-soft);
 
-    --button-bg: transparent;
-    --button-fg: var(--contrast-color);
-    --button-border: transparent;
 
-    --button-hover-shift: 14%;
-    --button-ring: var(--button-accent-text);
 
-    --button-press-scale: 0.98;
-    --button-press-duration: 0.16s;
 
-    --button-radius: var(--base-gap);
-    --button-padding: calc(var(--base-gap) * 2) calc(var(--base-size) * 2);
 
     display: inline-grid;
     grid-template-areas: "content";
@@ -43,8 +29,8 @@
        и в кнопочном оформлении они лишние. */
     text-decoration: none;
     text-align: center;
-    color: var(--button-fg);
-    background-color: var(--button-bg);
+    color: var(--button-foreground);
+    background-color: var(--button-background);
     transition:
             background-color 0.2s var(--ease-in-out),
             border-color     0.2s var(--ease-in-out),
@@ -63,21 +49,21 @@
  * Заливка акцентом, подпись — парный к нему тёмный цвет.
  *
  * Здесь была настоящая дыра, а не описка в комментарии: стояло
- * --button-fg: var(--contrast-color), то есть белым по зелёному.
+ * --button-foreground: var(--contrast-color), то есть белым по зелёному.
  * Замерено в Chromium: rgb(255,255,255) на rgb(0,189,94) — 2.49:1,
  * то самое значение, которое шапка файла объявляет исправленным.
  * С парным цветом получается 7.00:1 (замерено там же).
  */
 .default {
-    --button-bg: var(--button-accent);
-    --button-fg: var(--button-accent-contrast);
+    --button-background: var(--button-accent);
+    --button-foreground: var(--button-accent-contrast);
     --button-border: var(--button-accent);
 }
 
 /* Белая заливка, тёмная подпись: 17.40:1 (замерено). */
 .contrast {
-    --button-bg: var(--contrast-color);
-    --button-fg: var(--contrast-color-500);
+    --button-background: var(--contrast-color);
+    --button-foreground: var(--contrast-color-500);
     --button-border: var(--contrast-color);
     --button-ring: var(--contrast-color);
 }
@@ -85,8 +71,8 @@
 /* Подпись акцентом по странице: 8.97:1 (замерено). Рамка currentColor — тот же цвет,
    значит граница кнопки видна ровно настолько же, насколько её текст. */
 .outline {
-    --button-bg: transparent;
-    --button-fg: var(--button-accent-text);
+    --button-background: transparent;
+    --button-foreground: var(--button-accent-text);
     --button-border: currentColor;
 }
 
@@ -111,8 +97,8 @@
  * Поэтому кольцо здесь не переопределяется вовсе и достаётся от .button.
  */
 .inline {
-    --button-bg: transparent;
-    --button-fg: var(--button-accent-text);
+    --button-background: transparent;
+    --button-foreground: var(--button-accent-text);
     --button-border: transparent;
     --button-padding: 0;
     /* Сжатие при нажатии рассчитано на коробку. Текст посреди строки
@@ -145,8 +131,8 @@
 
 .button[data-state="active"],
 .button:global(.active) {
-    --button-bg: var(--button-accent);
-    --button-fg: var(--button-accent-contrast);
+    --button-background: var(--button-accent);
+    --button-foreground: var(--button-accent-contrast);
     --button-border: var(--button-accent);
 }
 
@@ -154,8 +140,8 @@
    меняется только цвет подписи. */
 .inline[data-state="active"],
 .inline:global(.active) {
-    --button-bg: transparent;
-    --button-fg: var(--contrast-color);
+    --button-background: transparent;
+    --button-foreground: var(--contrast-color);
     --button-border: transparent;
 }
 
@@ -168,13 +154,13 @@
     .button:hover:not(:disabled):not([aria-disabled="true"]) {
         background-color: color-mix(
                 in oklab,
-                var(--button-bg),
-                var(--button-fg) var(--button-hover-shift)
+                var(--button-background),
+                var(--button-foreground) var(--button-hover-shift)
         );
         border-color: color-mix(
                 in oklab,
                 var(--button-border),
-                var(--button-fg) var(--button-hover-shift)
+                var(--button-foreground) var(--button-hover-shift)
         );
     }
 
@@ -190,8 +176,8 @@
        иначе общее правило выше подмешает в прозрачный 14% текста
        и под подписью проступит плашка. */
     .inline:hover:not(:disabled):not([aria-disabled="true"]) {
-        --button-fg: var(--contrast-color);
-        background-color: var(--button-bg);
+        --button-foreground: var(--contrast-color);
+        background-color: var(--button-background);
     }
 }
 

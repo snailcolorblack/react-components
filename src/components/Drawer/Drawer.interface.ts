@@ -104,7 +104,7 @@ export interface DrawerLabels {
  * | `--drawer-max`      | предел размера (по умолчанию 90dvh) |
  * | `--drawer-duration` | длительность выезда                 |
  * | `--drawer-radius`   | скругление у открытого края         |
- * | `--drawer-bg`       | фон                                 |
+ * | `--drawer-background`       | фон                                 |
  */
 export type DrawerProps =
     Omit<ComponentPropsWithRef<'dialog'>, 'open' | 'children'>

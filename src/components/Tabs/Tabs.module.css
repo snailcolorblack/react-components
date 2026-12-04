@@ -9,22 +9,9 @@
 
 
 .tabs {
-    --tabs-accent: var(--accent-color);
-    --tabs-fg: var(--contrast-color);
-    --tabs-fg-muted: var(--contrast-alpha-60);
-    --tabs-line: var(--contrast-alpha-20);
-    --tabs-ring: var(--accent-color-soft);
-    --tabs-bg-hover: var(--contrast-alpha-10);
 
-    --tabs-gap: calc(var(--base-gap) * 2);
-    --tabs-padding: calc(var(--base-gap) * 2) calc(var(--base-gap) * 3);
-    --tabs-radius: var(--base-gap);
-    --tabs-indicator: 2px;
-    --tabs-duration: 0.16s;
 
     /* Смена панели: длительность и размах сдвига у варианта slide. */
-    --tabs-content-duration: 0.18s;
-    --tabs-shift: 1rem;
     /*
      * Куда считается «вперёд». В правописьменных языках вкладка, лежащая
      * после открытой, находится справа; в арабском и иврите — слева.

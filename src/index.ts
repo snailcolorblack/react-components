@@ -1,11 +1,13 @@
 // index.ts — публичный API пакета react-components.
 
 /*
- * Автономные дефолты токенов через @property. Едут в styles.css, поэтому
- * компоненты работают без theme.css и без :root потребителя — голые
- * var(--base-gap)/var(--accent-color) берут значение из регистрации.
- * theme.css и :root приложения просто перебивают эти дефолты.
+ * Дефолты токенов. Едут в styles.css, поэтому компоненты работают без theme.css
+ * и без :root потребителя. Глобальные — через @property с initial-value
+ * (tokens.css); знобики компонентов — на :root в @layer components
+ * (component-tokens.css), откуда перебиваются из :root/.класса/style (неслоёное
+ * бьёт слой независимо от порядка импорта). theme.css и :root просто перебивают.
  */
+import './component-tokens.css';
 import './tokens.css';
 
 /* --- Компоненты ----------------------------------------------------------- */

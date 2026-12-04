@@ -9,7 +9,8 @@
 
 .switch {
     /*
-     * Цвета объявлены здесь и только здесь. Перебить можно на элементе:
+     * Знобики со своими дефолтами объявлены на :root в component-tokens.css
+     * (@layer components). Перебить можно из :root, .класса или style:
      *   <Switch style={{'--switch-accent': 'var(--purple-color-200)'}}/>
      *
      * В обычной палитре бегунок цветом от состояния не зависит: он и так
@@ -18,11 +19,6 @@
      * цвета парные (Canvas/CanvasText против Highlight/HighlightText),
      * и бегунок обязан следовать за дорожкой, иначе он на ней исчезнет.
      */
-    --switch-accent: var(--accent-color);
-    --switch-track-off: var(--contrast-alpha-20);
-    --switch-track-border: var(--border-strong);
-    --switch-thumb: var(--contrast-color);
-    --switch-ring: var(--accent-color-soft);
 
     /*
      * Геометрия. --switch-padding — зазор между бегунком и внутренним краем
@@ -30,15 +26,9 @@
      * (0px, а не 0): голый 0 внутри calc — число, а не длина, и всё
      * выражение становится невалидным.
      */
-    --switch-track-inline: calc(var(--base-size) * 2.25);
-    --switch-track-block: calc(var(--base-size) * 1.25);
-    --switch-border: 1px;
-    --switch-padding: 2px;
     --switch-thumb-size: calc(
             var(--switch-track-block) - 2 * var(--switch-border) - 2 * var(--switch-padding)
     );
-    --switch-gap: calc(var(--base-gap) * 2);
-    --switch-duration: 0.16s;
 
     display: inline-flex;
     align-items: center;

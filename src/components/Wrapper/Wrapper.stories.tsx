@@ -106,7 +106,7 @@ export const СвоиПеременные: Story = {
     args: {
         children: 'Блок со своим фоном и скруглением',
         style: {
-            '--wrapper-bg': 'var(--base-color-500)',
+            '--wrapper-background': 'var(--base-color-500)',
             '--wrapper-radius': '0.5rem',
             '--wrapper-padding': '2.5rem',
         },

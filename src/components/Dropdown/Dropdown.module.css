@@ -12,8 +12,6 @@
  */
 .menu[popover] {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --dropdown-item-size: 2.25rem;
-    --dropdown-icon-color: currentColor;
 
     /*
      * Перебить можно на самом меню:
@@ -25,13 +23,6 @@
      * Не inherit: у пользовательского свойства это значит «унаследовать
      * саму переменную», а не цвет, — та же ловушка, что описана в Button.
      */
-    --dropdown-item-color: var(--popover-fg);
-    --dropdown-item-hover: var(--contrast-alpha-10);
-    --dropdown-item-radius: var(--base-gap);
-    --dropdown-item-padding: calc(var(--base-gap) * 2) calc(var(--base-gap) * 3);
-    --dropdown-danger: var(--danger-color-soft);
-    --dropdown-separator: var(--contrast-alpha-20);
-    --dropdown-ring: var(--accent-color-soft);
     /*
      * Потолок высоты меню. Фиксированный, а не «до низа экрана»: при
      * max-block-size: stretch высота зависела бы от того, в каком месте
@@ -41,7 +32,6 @@
      * Растушёвка и полоса прокрутки настраиваются переменными Scroll —
      * --scroll-fade и --scroll-thumb.
      */
-    --dropdown-menu-max: 18rem;
     /*
      * Цвет иконок пункта. Объявлен со значением по умолчанию прямо в месте
      * использования (.icon), поэтому здесь его можно только перебить:

@@ -36,25 +36,38 @@
 @property --container-padding { syntax: "<length>"; inherits: true; initial-value: 16px; }
 
 /* --- Поверхности ---------------------------------------------------------- */
-@property --base-color     { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 6%); }
-@property --base-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(202, 9%, 15%); }
-@property --base-color-300 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 28%); }
-@property --base-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(213, 10%, 20%); }
+/*
+ * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText), а не тема.
+ * Без theme.css и без токенов приложения компонент берёт нативный фон ОС и сам
+ * адаптируется под светлую/тёмную систему. Слоистости (приподнятый 200 над 100)
+ * тут нет: все поверхности = Canvas. Разницу слоёв и канонический тёмный вид
+ * даёт theme.css, перебивая эти дефолты.
+ *
+ * Простые системные ключевые слова, без color-mix: минификатор сборки
+ * (lightningcss) не разбирает color-mix() c системными цветами в initial-value.
+ * Полноценные (полупрозрачные, слоистые) версии живут в theme.css.
+ */
+@property --base-color     { syntax: "<color>"; inherits: true; initial-value: Canvas; }
+@property --base-color-200 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
+@property --base-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --base-color-500 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
 
 /* --- Текст ---------------------------------------------------------------- */
-@property --contrast-color     { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 100%); }
-@property --contrast-color-100 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 100%); }
-@property --contrast-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(204, 22%, 95%); }
-@property --contrast-color-300 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 72%); }
-@property --contrast-color-400 { syntax: "<color>"; inherits: true; initial-value: hsl(202, 9%, 52%); }
+/* CanvasText — системный текст; -300/-400 (вторичный/приглушённый) → GrayText. */
+@property --contrast-color     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
+@property --contrast-color-100 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
+@property --contrast-color-200 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
+@property --contrast-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --contrast-color-400 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+/* contrast-color-500 — тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности). */
 @property --contrast-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
 
-/* Полупрозрачные ступени — литералы белого, без var(). */
-@property --contrast-alpha-60 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 60%, transparent); }
-@property --contrast-alpha-40 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 40%, transparent); }
-@property --contrast-alpha-20 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 20%, transparent); }
-@property --contrast-alpha-10 { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 10%, transparent); }
-@property --border-strong     { syntax: "<color>"; inherits: true; initial-value: color-mix(in oklab, hsl(0, 0%, 100%) 50%, transparent); }
+/* Полупрозрачных ступеней без color-mix не выразить — системный плоский фолбэк. */
+@property --contrast-alpha-60 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --contrast-alpha-40 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --contrast-alpha-20 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --contrast-alpha-10 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
+@property --border-strong     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
 
 /* --- Семантика ------------------------------------------------------------ */
 @property --accent-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }

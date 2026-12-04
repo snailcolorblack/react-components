@@ -14,7 +14,6 @@
     --scroll-bleed: 0px;
 
     /* Отступ, на котором прицепленный элемент встаёт от края. */
-    --scroll-padding: var(--base-size, 1rem);
     /*
      * Запас внутри ленты под то, что элементы рисуют за своими границами:
      * кольцо фокуса, тень, пульсацию. Замерено: у карточки с кольцом
@@ -30,7 +29,6 @@
      * когда одна ось прокручивается, clip на другой вычисляется
      * в hidden, а на hidden запас не действует (замерено).
      */
-    --scroll-inset: 0.375rem;
     /*
      * На сколько лента вылезает наружу, возвращая себе место, занятое
      * запасом. По умолчанию ровно на запас — тогда снаружи его не видно.
@@ -45,27 +43,16 @@
     --scroll-pull: var(--scroll-inset);
     /* Край ленты: запас плюс выход за отступы родителя, если он включён. */
     --scroll-edge: calc(var(--scroll-inset) + var(--scroll-bleed));
-    --scroll-thumb: var(--contrast-alpha-20);
-    --scroll-ring: var(--accent-color-soft);
 
     /* Растушёвка: ширина и начальная непрозрачность краёв. */
-    --scroll-fade: 2.5rem;
-    --scroll-fade-start: 1;
-    --scroll-fade-end: 1;
 
-    /* Стрелки: размер, цвета и имена для скринридера. */
-    --scroll-arrow-size: 2rem;
-    --scroll-arrow-bg: var(--base-color-200);
-    --scroll-arrow-fg: var(--contrast-color);
-    --scroll-arrow-border: var(--contrast-alpha-20);
-    --scroll-arrow-radius: 50%;
+    /* Стрелки: размер, цвета и имена для скринридера. Знобики (--scroll-arrow-*
+       и пр.) с дефолтами — на :root в component-tokens.css (@layer components). */
     /*
      * Имена стрелок для скринридера приходят пропами startLabel/endLabel
      * и ставятся инлайн (в кавычках) — своей локали у компонента нет.
      * Запасные значения на случай, если стрелки включили без имён.
      */
-    --scroll-arrow-start-label: '';
-    --scroll-arrow-end-label: '';
 
     /*
      * Полоса тонкая и бледная, но не спрятанная: scrollbar-width: none
@@ -351,8 +338,8 @@
         border: var(--border-width, 1px) solid var(--scroll-arrow-border);
         border-radius: var(--scroll-arrow-radius);
         font: inherit;
-        color: var(--scroll-arrow-fg);
-        background-color: var(--scroll-arrow-bg);
+        color: var(--scroll-arrow-foreground);
+        background-color: var(--scroll-arrow-background);
         cursor: pointer;
         transition: opacity var(--duration-fast, 0.12s) var(--ease-in-out);
     }
@@ -414,8 +401,8 @@
         border: var(--border-width, 1px) solid var(--scroll-arrow-border, var(--contrast-alpha-20));
         border-radius: var(--scroll-arrow-radius, 50%);
         font: inherit;
-        color: var(--scroll-arrow-fg, var(--contrast-color));
-        background-color: var(--scroll-arrow-bg, var(--base-color-200));
+        color: var(--scroll-arrow-foreground, var(--contrast-color));
+        background-color: var(--scroll-arrow-background);
         cursor: pointer;
         transition: opacity var(--duration-fast, 0.12s) var(--ease-in-out);
     }
@@ -503,8 +490,8 @@
 @media (forced-colors: active) {
     .scroll {
         --scroll-thumb: CanvasText;
-        --scroll-arrow-bg: Canvas;
-        --scroll-arrow-fg: CanvasText;
+        --scroll-arrow-background: Canvas;
+        --scroll-arrow-foreground: CanvasText;
     }
 
     /*

@@ -25,10 +25,7 @@
 }
 
 .progress {
-    --progress-fill: var(--accent-color-soft, #3ddc84);
-    --progress-track: var(--border-strong);
     /* Толщина полосы и кольца. Тонкая линия — это линия, а не брусок. */
-    --progress-thickness: 2px;
     /*
      * Размер по главной оси: длина полосы и поперечник кольца.
      *
@@ -43,7 +40,6 @@
      * Переменная одна на оба вида:
      *     <Progress variant="CIRCLE" style={{'--progress-size': '3rem'}}/>
      */
-    --progress-size: auto;
     /*
      * Ниже этого полоса не ужимается — иначе в родителе, который сам
      * сжимается по содержимому, от неё остаётся точка. Значение — то же,
@@ -51,11 +47,7 @@
      * (замерено, 160px). В коробке уже этого полоса за неё выйдет;
      * там опору снимают — --progress-min: 0.
      */
-    --progress-min: 10rem;
-    --progress-duration: 0.3s;
-    --progress-label: var(--contrast-alpha-60, currentColor);
     /* За сколько проходит круг бегущая полоса и оборот — дуга кольца. */
-    --progress-cycle: 1.2s;
 
     box-sizing: border-box;
     display: grid;

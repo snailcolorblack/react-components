@@ -42,21 +42,10 @@
     /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
     --group-pill: none;
 
-    --group-accent: var(--accent-color);
-    --group-bg: var(--base-color-200);
-    --group-pill-bg: var(--base-color);
-    /* По заливке выбранное отличается всего на 1.27:1, состояние держит граница. */
-    --group-pill-border: var(--border-strong);
-    --group-line: var(--contrast-alpha-20);
-    --group-fg: var(--contrast-alpha-60);
-    --group-fg-active: var(--contrast-color);
-    --group-fg-hover: var(--accent-color-soft);
-    --group-ring: var(--accent-color-soft);
+    /* Темизируемые знобики (--group-background/-pill-background/-accent …) —
+       на :root в component-tokens.css (@layer components).
+       По заливке выбранное отличается всего на 1.27:1, состояние держит граница. */
 
-    --group-radius: calc(var(--base-gap) * 3);
-    --group-item-radius: calc(var(--base-gap) * 2);
-    --group-indicator: 2px;
-    --group-duration: 0.2s;
 
     position: relative;
     display: flex;
@@ -116,7 +105,7 @@
     padding: var(--base-gap);
     border: 0;
     border-radius: var(--group-radius);
-    background-color: var(--group-bg);
+    background-color: var(--group-background);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -137,7 +126,7 @@
     border: 0;
     border-radius: var(--group-item-radius);
     font: inherit;
-    color: var(--group-fg);
+    color: var(--group-foreground);
     background-color: transparent;
     cursor: pointer;
     white-space: nowrap;
@@ -161,18 +150,18 @@
 
 @media (hover: hover) {
     .item:hover {
-        color: var(--group-fg-hover);
+        color: var(--group-foreground-hover);
     }
 }
 
 .group [aria-selected="true"],
 .item:has(.input:checked) {
-    color: var(--group-fg-active);
+    color: var(--group-foreground-active);
 }
 
 .item:has(.input:disabled),
 .group [aria-disabled="true"] {
-    color: var(--group-fg);
+    color: var(--group-foreground);
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -180,7 +169,7 @@
 @media (hover: hover) {
     .item:has(.input:disabled):hover,
     .group [aria-disabled="true"]:hover {
-        color: var(--group-fg);
+        color: var(--group-foreground);
     }
 }
 
@@ -221,7 +210,7 @@
 
 .pill .indicator {
     border-radius: var(--group-item-radius);
-    background-color: var(--group-pill-bg);
+    background-color: var(--group-pill-background);
 }
 
 .line .indicator {
@@ -286,7 +275,7 @@
     .pill [aria-selected="true"],
     .pill .item:has(.input:checked) {
         box-shadow: inset 0 0 0 var(--border-width, 1px) var(--group-pill-border);
-        background-color: var(--group-pill-bg);
+        background-color: var(--group-pill-background);
     }
 
     .line [aria-selected="true"],

@@ -46,22 +46,14 @@
 
 .control {
     /*
-     * Цвета объявлены здесь и только здесь. Перебить можно на элементе:
+     * Знобики со своими дефолтами объявлены на :root в component-tokens.css
+     * (@layer components). Перебить можно из :root, .класса или style:
      *   <Checkbox style={{'--control-accent': 'var(--purple-color-200)'}}/>
      *
      * Акцент идёт парой с цветом рисунка на нём: галочка лежит поверх
      * заливки, и порознь их менять нельзя.
      */
-    --control-accent: var(--accent-color);
-    --control-accent-contrast: var(--accent-contrast);
-    --control-border: var(--contrast-alpha-40);
-    --control-bg: transparent;
-    --control-ring: var(--accent-color-soft);
 
-    --control-size: 1.25rem;
-    --control-gap: calc(var(--base-gap) * 2);
-    --control-radius: var(--base-gap);
-    --control-duration: 0.16s;
 
     display: inline-flex;
     align-items: center;
@@ -83,7 +75,7 @@
     inline-size: var(--control-size);
     block-size: var(--control-size);
     border: var(--border-width, 1px) solid var(--control-border);
-    background-color: var(--control-bg);
+    background-color: var(--control-background);
     cursor: inherit;
 
     display: grid;
@@ -115,7 +107,7 @@
  */
 .input:checked,
 .checkbox .input:indeterminate {
-    --control-bg: var(--control-accent);
+    --control-background: var(--control-accent);
     --control-border: var(--control-accent);
 }
 
@@ -320,7 +312,7 @@
 
 .control:has(.input:user-invalid) .input,
 .group[data-invalid] .input {
-    --control-bg: var(--danger-color-soft);
+    --control-background: var(--danger-color-soft);
     --control-border: var(--danger-color-soft);
     --control-ring: var(--danger-color-soft);
 }

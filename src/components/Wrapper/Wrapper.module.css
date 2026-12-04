@@ -7,7 +7,6 @@
 
 .wrapper {
     /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-    --wrapper-duration: 0.2s;
 
     /*
      * Отступ гибкий, и единица здесь cqi — доля ширины ближайшего
@@ -21,9 +20,8 @@
      * cqi считается от окна, то есть ведёт себя ровно как vw, и clamp
      * удерживает отступ в границах 1…2rem — хуже не становится нигде.
      */
-    --wrapper-padding: clamp(var(--base-size), 3cqi, calc(var(--base-size) * 2));
-    --wrapper-radius: calc(var(--base-gap) * 6);
-    --wrapper-bg: var(--base-color-200);
+    /* Знобики (--wrapper-padding/-radius/-background/-duration) с дефолтами —
+       на :root в component-tokens.css (@layer components). */
 
     /*
      * Коробка объявлена размерным контейнером: содержимое подстраивается
@@ -53,7 +51,7 @@
 .card {
     padding: var(--wrapper-padding);
     border-radius: var(--wrapper-radius);
-    background-color: var(--wrapper-bg);
+    background-color: var(--wrapper-background);
 
     transition: background-color var(--wrapper-duration) var(--ease-in-out);
 }

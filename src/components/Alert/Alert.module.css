@@ -3,7 +3,7 @@
  *   заливка — акцент, разбавленный до подложки (16% поверх страницы),
  *   рамка   — тот же акцент на 85%: этого хватает, чтобы граница читалась
  *             как элемент интерфейса (3:1 к фону), а не как декор,
- *   текст   — --alert-fg, обычный контрастный цвет страницы; тоном акцента
+ *   текст   — --alert-foreground, обычный контрастный цвет страницы; тоном акцента
  *             красится не он, а иконка и всё, помеченное классом accent
  *             (--alert-tint, тон, поднятый по светлоте до читаемости).
  *
@@ -13,18 +13,12 @@
  */
 
 .alert {
-    --alert-accent: var(--contrast-color-400);
-    --alert-tint: var(--contrast-color-300);
-    --alert-fg: var(--contrast-color);
-    --alert-fill: 16%;
-    --alert-border: 85%;
     /*
      * Чем разбавлен акцент в заливке. По умолчанию ничем — плашка
      * прозрачная и берёт фон страницы. Непрозрачной она нужна там, где
      * под ней чужое содержимое: так делает Toast, подставляя сюда цвет
      * подложки.
      */
-    --alert-base: transparent;
 
     display: flex;
     align-items: center;
@@ -33,7 +27,7 @@
     border-radius: var(--base-gap);
     border: var(--border-width, 1px) solid color-mix(in oklab, var(--alert-accent) var(--alert-border), transparent);
     background-color: color-mix(in oklab, var(--alert-accent) var(--alert-fill), var(--alert-base));
-    color: var(--alert-fg);
+    color: var(--alert-foreground);
 }
 
 /* -------------------------------------------------------------------------- */

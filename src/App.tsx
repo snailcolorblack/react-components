@@ -6,6 +6,7 @@ import {Tabs} from 'component/Tabs/Tabs.tsx';
 import type {Pages} from 'layout/main/main.interface.ts';
 import {useMedia} from '@/hooks/useMedia.ts';
 import './App.css';
+import {Button} from "component/Button/Button.tsx";
 
 const _children: Pages = {
     // typography: lazy(() => import('layout/main/content/Typography/Typography.component.tsx')),
@@ -26,6 +27,7 @@ export default function App() {
                   defaultValue={FIRST}
                   className={'book'}
             >
+                <Button>Кнопка</Button>
                 <Menu pages={_children}/>
                 <Content pages={_children}/>
             </Tabs>

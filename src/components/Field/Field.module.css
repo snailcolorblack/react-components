@@ -29,27 +29,13 @@
 }
 
 .field {
-    --field-bg: var(--base-color-200);
-    --field-fg: var(--contrast-color);
-    --field-border: var(--border-strong);
-    --field-border-active: var(--accent-color-soft);
-    --field-label: var(--contrast-alpha-60);
-    --field-label-active: var(--accent-color-soft);
-    --field-ring: var(--accent-color-soft);
-    --field-invalid: var(--danger-color-soft);
+    /* Знобики (--field-background/-border/-foreground …) с дефолтами — на :root
+       в component-tokens.css (@layer components); ниже только состояния. */
 
-    --field-radius: calc(var(--base-gap) * 2);
-    --field-padding-block: calc(var(--base-gap) * 2);
-    --field-padding-inline: var(--base-size);
     /* Высота строки значения и зазор между ней и подписью: из них
        считается, на сколько подпись опускается в центр пустого поля. */
-    --field-line: 1.5rem;
-    --field-gap: var(--base-gap);
     /* Размер подписи и во сколько раз она вырастает, встав на место
        подсказки: 0.75rem × 1.3333 это ровно 1rem основного текста. */
-    --field-label-size: var(--font-size-12, 0.75rem);
-    --field-label-scale: 1.3333;
-    --field-duration: 0.14s;
 
     box-sizing: border-box;
     position: relative;
@@ -72,8 +58,8 @@
 
     border: var(--border-width, 1px) solid var(--field-border);
     border-radius: var(--field-radius);
-    color: var(--field-fg);
-    background-color: var(--field-bg);
+    color: var(--field-foreground);
+    background-color: var(--field-background);
     transition: border-color var(--field-duration) var(--ease-in-out);
 }
 

@@ -103,24 +103,12 @@
     --success-color: var(--green-color-200);
     --success-color-soft: light-dark(var(--green-color-100), var(--green-color-300));
 
-    /* ---------------------------------------------------------------------- */
-    /*  Ритм, размер и движение                                              */
-    /* ---------------------------------------------------------------------- */
-
-    --base-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.05rem);
-    --base-gap: clamp(0.2rem, 0.18rem + 0.1vw, 0.3rem);
-
-    --border-width: 0.0625rem;
-    --ring-width: 0.125rem;
-    --ring-offset: 0.125rem;
-
-    --font-weight-medium: 500;
-    --font-weight-semibold: 600;
-    --font-weight-bold: 700;
-
-    --duration-fast: .12s;
-    --ease-out: cubic-bezier(0, 0, .2, 1);
-    --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+    /*
+     * Ритм, размеры и движение здесь НЕ задаются — они общие для обоих режимов
+     * и живут в Mode 1 (tokens.css): --base-size/--base-gap, --border-width,
+     * --ring-*, --font-weight-*, --duration-fast, --ease-*. Иначе подключение
+     * темы меняло бы размеры компонентов, хотя тема — только про цвет.
+     */
 }
 
 /*

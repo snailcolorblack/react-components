@@ -44,6 +44,19 @@
 
         --container-max: 66.5rem;
         --container-padding: 1rem;
+
+        /* Толщины, вес, тайминг — ритм общий для обоих режимов, не тема.
+           Поэтому здесь (Mode 1), а не в theme.css: иначе размеры «плыли» бы
+           при подключении темы. */
+        --border-width: 0.0625rem;
+        --ring-width: 0.125rem;
+        --ring-offset: 0.125rem;
+
+        --font-weight-medium: 500;
+        --font-weight-semibold: 600;
+        --font-weight-bold: 700;
+
+        --duration-fast: 0.12s;
     }
 }
 

@@ -63,9 +63,19 @@
         --button-accent: var(--accent-color);
         --button-accent-contrast: var(--accent-contrast);
         --button-accent-text: var(--accent-color-soft);
-        --button-background: transparent;
-        --button-foreground: var(--contrast-color);
-        --button-border: transparent;
+        /*
+         * Модель цвета кнопки: публичная ручка + per-variant дефолт.
+         *   --button-background          — ТВОЯ ручка (по умолчанию не задана);
+         *   --button-background-default  — дефолт текущего варианта (его ставят
+         *                                  классы .default/.outline/.contrast…).
+         * Компонент рисует var(--button-background, var(--button-background-default)):
+         * если ты задал --button-background (в :root/.классе/style), он бьёт
+         * ЛЮБОЙ вариант; если нет — берётся дефолт варианта.
+         * Здесь дефолт варианта DEFAULT — акцентная заливка.
+         */
+        --button-background-default: var(--button-accent);
+        --button-foreground-default: var(--button-accent-contrast);
+        --button-border-default: var(--button-accent);
         --button-hover-shift: 14%;
         --button-ring: var(--button-accent-text);
         --button-press-scale: 0.98;

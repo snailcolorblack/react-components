@@ -153,16 +153,16 @@ function A(e, t, n) {
 	})) : r instanceof HTMLDialogElement ? (e === "show-modal" && !r.open && r.showModal(), e === "close" && r.open && r.close(), e === "request-close" && r.open && (r.requestClose ? r.requestClose() : r.close())) : (e === "toggle-popover" && r.togglePopover(), e === "show-popover" && !r.matches(":popover-open") && r.showPopover(), e === "hide-popover" && r.matches(":popover-open") && r.hidePopover()));
 }
 var j = {
-	button: "_button_5rc4q_1",
-	default: "_default_5rc4q_57",
-	contrast: "_contrast_5rc4q_64",
-	outline: "_outline_5rc4q_73",
-	inline: "_inline_5rc4q_99",
-	full: "_full_5rc4q_120",
-	fill: "_fill_5rc4q_124",
-	label: "_label_5rc4q_209",
-	spinner: "_spinner_5rc4q_219",
-	"button-spin": "_button-spin_5rc4q_1"
+	button: "_button_1hg4u_1",
+	default: "_default_1hg4u_62",
+	contrast: "_contrast_1hg4u_66",
+	outline: "_outline_1hg4u_75",
+	inline: "_inline_1hg4u_101",
+	full: "_full_1hg4u_122",
+	fill: "_fill_1hg4u_126",
+	label: "_label_1hg4u_211",
+	spinner: "_spinner_1hg4u_221",
+	"button-spin": "_button-spin_1hg4u_1"
 }, M = {
 	DEFAULT: j.default,
 	CONTRAST: j.contrast,

@@ -61,7 +61,7 @@
         --button-spinner-width: 0.125rem;
         --button-spin-duration: 0.7s;
         --button-accent: var(--accent-color);
-        --button-accent-contrast: var(--contrast-color-100);
+        --button-accent-contrast: var(--accent-contrast);
         --button-accent-text: var(--accent-color-soft);
         --button-background: transparent;
         --button-foreground: var(--contrast-color);

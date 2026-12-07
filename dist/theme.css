@@ -92,7 +92,9 @@
 
     --accent-color: var(--green-color-200);
     --accent-color-soft: light-dark(var(--green-color-100), var(--green-color-300));
-    --accent-contrast: var(--contrast-color-500);
+    /* Текст/рисунок поверх акцентной заливки — статично белый (бренд-решение:
+       белый на зелёном, в обеих темах). Кормит текст кнопки и галочку Control. */
+    --accent-contrast: oklch(1 0 0);
 
     --danger-color: var(--red-color-200);
     --danger-color-soft: light-dark(var(--red-color-100), var(--red-color-300));

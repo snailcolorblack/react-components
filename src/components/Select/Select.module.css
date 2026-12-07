@@ -214,7 +214,9 @@
     --scroll-pull: 0;
 
     box-sizing: border-box;
-    max-block-size: var(--select-list-max);
+    /* Не выше 80% окна (на коротких экранах список не уходит за край);
+       dvb — динамическая высота viewport, учитывает мобильные панели. */
+    max-block-size: min(var(--select-list-max), 80dvb);
     display: flex;
     flex-direction: column;
     gap: var(--base-gap);

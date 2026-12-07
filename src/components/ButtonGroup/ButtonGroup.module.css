@@ -85,12 +85,12 @@
     --group-item-padding: calc(var(--base-gap) * 2) calc(var(--base-gap) * 3);
 
     gap: var(--base-gap);
-    border-block-end: var(--border-width, 1px) solid var(--group-line);
+    border-block-end: var(--border-width, 0.0625rem) solid var(--group-line);
 }
 
 .line[aria-orientation="vertical"] {
     border-block-end: 0;
-    border-inline-end: var(--border-width, 1px) solid var(--group-line);
+    border-inline-end: var(--border-width, 0.0625rem) solid var(--group-line);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -194,8 +194,8 @@
 /* Кольцо на кнопке, а не на поле: поле прозрачное и своего контура не имеет. */
 .item:has(.input:focus-visible),
 .item:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--group-ring);
-    outline-offset: calc(var(--ring-width, 2px) * -1);
+    outline: var(--ring-width, 0.125rem) solid var(--group-ring);
+    outline-offset: calc(var(--ring-width, 0.125rem) * -1);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -234,7 +234,7 @@
 
     /* Таблетка повторяет кнопку целиком. */
     .pill .indicator {
-        box-shadow: inset 0 0 0 var(--border-width, 1px) var(--group-pill-border);
+        box-shadow: inset 0 0 0 var(--border-width, 0.0625rem) var(--group-pill-border);
         left: anchor(left);
         top: anchor(top);
         width: anchor-size(width);
@@ -274,7 +274,7 @@
 
     .pill [aria-selected="true"],
     .pill .item:has(.input:checked) {
-        box-shadow: inset 0 0 0 var(--border-width, 1px) var(--group-pill-border);
+        box-shadow: inset 0 0 0 var(--border-width, 0.0625rem) var(--group-pill-border);
         background-color: var(--group-pill-background);
     }
 
@@ -318,9 +318,9 @@
 
 .hiddenLegend {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     border: 0;
     overflow: hidden;
@@ -334,7 +334,7 @@
 
 @media (forced-colors: active) {
     .pill {
-        border: 1px solid CanvasText;
+        border: 0.0625rem solid CanvasText;
     }
 
     .line {
@@ -342,7 +342,7 @@
     }
 
     .pill .indicator {
-        border: 2px solid Highlight;
+        border: 0.125rem solid Highlight;
         background-color: transparent;
     }
 

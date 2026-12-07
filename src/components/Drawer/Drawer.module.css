@@ -10,7 +10,7 @@
     /* Темизируемые знобики (--drawer-background и пр.) с дефолтами — на :root
        в component-tokens.css (@layer components). Ниже — служебные/вычисляемые. */
     /* Сдвиг под пальцем. Ставится в обработчике и снимается на отпускании. */
-    --drawer-drag: 0px;
+    --drawer-drag: 0rem;
     /*
      * Ход панели: её собственный размер. По умолчанию равен ступени —
      * тогда панель ровно такая, какую видно. Со ступенями компонент
@@ -18,7 +18,7 @@
      * покоя (--drawer-rest). Зачем — в разборе ниже.
      */
     --drawer-full: var(--drawer-size);
-    --drawer-rest: 0px;
+    --drawer-rest: 0rem;
 
     position: fixed;
     box-sizing: border-box;
@@ -274,14 +274,14 @@
 }
 
 .handle:focus-visible .bar {
-    outline: 2px solid var(--accent-color-soft);
-    outline-offset: 4px;
+    outline: 0.125rem solid var(--accent-color-soft);
+    outline-offset: 0.25rem;
 }
 
 .bar {
     inline-size: 2.5rem;
     block-size: 0.25rem;
-    border-radius: 999px;
+    border-radius: 62.4375rem;
     background-color: var(--contrast-alpha-40);
 }
 
@@ -320,7 +320,7 @@
 
 @media (forced-colors: active) {
     .drawer {
-        border: 1px solid CanvasText;
+        border: 0.0625rem solid CanvasText;
     }
 
     .bar {

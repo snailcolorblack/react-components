@@ -255,8 +255,8 @@
 }
 
 .option:where(:focus-visible) {
-    outline: var(--ring-width, 2px) solid var(--field-ring);
-    outline-offset: calc(var(--ring-width, 2px) * -1);
+    outline: var(--ring-width, 0.125rem) solid var(--field-ring);
+    outline-offset: calc(var(--ring-width, 0.125rem) * -1);
 }
 
 /*
@@ -273,8 +273,8 @@
     margin-inline-start: auto;
     inline-size: 0.35em;
     block-size: 0.7em;
-    border-inline-end: 2px solid currentColor;
-    border-block-end: 2px solid currentColor;
+    border-inline-end: 0.125rem solid currentColor;
+    border-block-end: 0.125rem solid currentColor;
     rotate: 45deg;
 }
 
@@ -316,8 +316,8 @@
 }
 
 .chip:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--field-ring);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--field-ring);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 .chipRemove {
@@ -348,8 +348,8 @@
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: var(--field-padding-inline);
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
     padding: 0;
     border: 0;
     opacity: 0;
@@ -363,7 +363,7 @@
 @media (forced-colors: active) {
     .field,
     .chip {
-        border: 1px solid CanvasText;
+        border: 0.0625rem solid CanvasText;
     }
 
     .option:where(:focus, :hover):not([aria-disabled="true"]) {

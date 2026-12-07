@@ -152,7 +152,7 @@
      */
     min-inline-size: var(--progress-min);
     block-size: var(--progress-thickness);
-    border-radius: var(--progress-radius, 99px);
+    border-radius: var(--progress-radius, 6.1875rem);
     /*
      * Три слоя: шляпка, заполнение, дорожка. Жёсткая граница у заполнения
      * (вторая точка с нулём) вместо растяжки — иначе край размывался бы.
@@ -264,7 +264,7 @@
     mask: radial-gradient(
             closest-side,
             transparent calc(100% - var(--progress-thickness)),
-            #000 calc(100% - var(--progress-thickness))
+            oklch(0 0 0) calc(100% - var(--progress-thickness))
     );
 }
 
@@ -302,9 +302,9 @@
  */
 .label[data-hidden] {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     border: 0;
     overflow: hidden;
@@ -384,8 +384,8 @@
 @media (forced-colors: active) {
     .bar {
         forced-color-adjust: none;
-        outline: 1px solid CanvasText;
-        outline-offset: -1px;
+        outline: 0.0625rem solid CanvasText;
+        outline-offset: -0.0625rem;
     }
 
     .progress {

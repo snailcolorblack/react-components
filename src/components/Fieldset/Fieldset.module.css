@@ -60,8 +60,8 @@
  */
 .hiddenLegend {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
     margin: 0;
     padding: 0;
     overflow: hidden;

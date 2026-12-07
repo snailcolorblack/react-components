@@ -1,93 +1,110 @@
 /* -------------------------------------------------------------------------- */
 /*  tokens.css — автономные дефолты токенов (едут в styles.css).              */
 /*                                                                            */
-/*  Регистрируем глобальные токены через @property с initial-value. Тогда     */
-/*  компонент работает БЕЗ глобального :root и без theme.css: голый           */
-/*  var(--base-gap) внутри calc() берёт значение из регистрации, а не делает  */
-/*  декларацию невалидной. theme.css и :root приложения просто перебивают     */
-/*  эти дефолты (set value > initial-value).                                  */
+/*  Mode 1: без theme.css и без :root потребителя компонент всё равно         */
+/*  работает. Дефолты объявлены двумя способами:                              */
 /*                                                                            */
-/*  initial-value обязан быть computationally independent: для длин — px      */
-/*  (без vw/clamp), для цветов — конкретные значения без var(). Флюидные       */
-/*  (clamp) и брендовые версия живут в theme.css как оверрайд.                */
+/*   • Длины (ритм, шкала, контейнер) и цвета поверхностей/текста — обычным    */
+/*     :root в @layer components. В rem (масштаб под размер шрифта браузера)   */
+/*     и системными (Canvas/CanvasText, следят за color-scheme). @property     */
+/*     тут НЕЛЬЗЯ: он запёк бы системные цвета и не принял бы rem в длинах.    */
 /*                                                                            */
-/*  @property — Baseline Safari 16.4+/Chrome 85+, ниже порога Popover API,    */
-/*  на который опирается библиотека.                                          */
+/*   • Семантика (oklch-литералы) и easing — через @property с initial-value: */
+/*     им запекание не вредит, а регистрация даёт типобезопасный дефолт.       */
+/*                                                                            */
+/*  theme.css и :root приложения перебивают любое (неслоёное > @layer >        */
+/*  @property initial-value). @property — Baseline Safari 16.4+/Chrome 85+.    */
 /* -------------------------------------------------------------------------- */
 
-/* --- Ритм и размер -------------------------------------------------------- */
-@property --base-size { syntax: "<length>"; inherits: true; initial-value: 16px; }
-@property --base-gap  { syntax: "<length>"; inherits: true; initial-value: 4px; }
-
-/* --- Типографическая шкала (Typography перекрывает её на своём узле) ------- */
-@property --font-size-12 { syntax: "<length>"; inherits: true; initial-value: 12px; }
-@property --font-size-14 { syntax: "<length>"; inherits: true; initial-value: 14px; }
-@property --font-size-16 { syntax: "<length>"; inherits: true; initial-value: 16px; }
-@property --font-size-18 { syntax: "<length>"; inherits: true; initial-value: 18px; }
-@property --font-size-20 { syntax: "<length>"; inherits: true; initial-value: 20px; }
-@property --font-size-22 { syntax: "<length>"; inherits: true; initial-value: 22px; }
-@property --font-size-24 { syntax: "<length>"; inherits: true; initial-value: 24px; }
-@property --font-size-28 { syntax: "<length>"; inherits: true; initial-value: 28px; }
-@property --font-size-32 { syntax: "<length>"; inherits: true; initial-value: 32px; }
-@property --font-size-40 { syntax: "<length>"; inherits: true; initial-value: 40px; }
-
-/* --- Контейнер ------------------------------------------------------------ */
-@property --container-max     { syntax: "<length>"; inherits: true; initial-value: 1064px; }
-@property --container-padding { syntax: "<length>"; inherits: true; initial-value: 16px; }
-
-/* --- Поверхности ---------------------------------------------------------- */
+/* --- Длины: ритм, шкала, контейнер (в rem, обычным :root в @layer) --------- */
 /*
- * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText), а не тема.
- * Без theme.css и без токенов приложения компонент берёт нативный фон ОС и сам
- * адаптируется под светлую/тёмную систему. Слоистости (приподнятый 200 над 100)
- * тут нет: все поверхности = Canvas. Разницу слоёв и канонический тёмный вид
- * даёт theme.css, перебивая эти дефолты.
- *
- * Простые системные ключевые слова, без color-mix: минификатор сборки
- * (lightningcss) не разбирает color-mix() c системными цветами в initial-value.
- * Полноценные (полупрозрачные, слоистые) версии живут в theme.css.
+ * НЕ через @property: initial-value для длины обязан быть computationally
+ * independent, то есть БЕЗ font-relative единиц — rem там невалиден и упал бы
+ * в px. А нам нужен именно rem, чтобы размеры масштабировались при смене размера
+ * шрифта в браузере (rem = доля корневого font-size = системной настройки).
+ * Обычное объявление в @layer сохраняет rem и перебивается :root/theme.css.
+ * calc(var(--base-gap) * N) не отваливается: дефолт всегда едет в styles.css.
  */
-@property --base-color     { syntax: "<color>"; inherits: true; initial-value: Canvas; }
-@property --base-color-200 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
-@property --base-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --base-color-500 { syntax: "<color>"; inherits: true; initial-value: Canvas; }
+@layer components {
+    :root {
+        --base-size: 1rem;
+        --base-gap: 0.25rem;
 
-/* --- Текст ---------------------------------------------------------------- */
-/* CanvasText — системный текст; -300/-400 (вторичный/приглушённый) → GrayText. */
-@property --contrast-color     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-100 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-200 { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
-@property --contrast-color-300 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-color-400 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-/* contrast-color-500 — тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности). */
-@property --contrast-color-500 { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
+        /* Типографическая шкала (Typography перекрывает её на своём узле). */
+        --font-size-12: 0.75rem;
+        --font-size-14: 0.875rem;
+        --font-size-16: 1rem;
+        --font-size-18: 1.125rem;
+        --font-size-20: 1.25rem;
+        --font-size-22: 1.375rem;
+        --font-size-24: 1.5rem;
+        --font-size-28: 1.75rem;
+        --font-size-32: 2rem;
+        --font-size-40: 2.5rem;
 
-/* Полупрозрачных ступеней без color-mix не выразить — системный плоский фолбэк. */
-@property --contrast-alpha-60 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-40 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-20 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --contrast-alpha-10 { syntax: "<color>"; inherits: true; initial-value: GrayText; }
-@property --border-strong     { syntax: "<color>"; inherits: true; initial-value: CanvasText; }
+        --container-max: 66.5rem;
+        --container-padding: 1rem;
+    }
+}
 
-/* --- Семантика ------------------------------------------------------------ */
-@property --accent-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }
-@property --accent-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 40%); }
-@property --accent-contrast   { syntax: "<color>"; inherits: true; initial-value: hsl(0, 0%, 10%); }
+/* --- Поверхности, текст, полупрозрачные ступени (Mode 1: системный дефолт) -- */
+/*
+ * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText): без theme.css
+ * компонент берёт нативный фон/текст ОС и сам следит за color-scheme (светлая/
+ * тёмная система и ручной color-scheme на :root потребителя). Это «Mode 1».
+ *
+ * ВАЖНО: объявлены обычным :root в @layer, а НЕ через @property. Зарегистрированное
+ * @property { syntax: "<color>" } ЗАПЕКАЕТ системный цвет в фиксированный rgb при
+ * вычислении — и он перестаёт реагировать на color-scheme (проверено). Обычное
+ * объявление сохраняет динамику. @layer — чтобы :root потребителя и theme.css
+ * (оба неслоёные) перебивали дефолт независимо от порядка импорта.
+ *
+ * Базовые светлые/тёмные стили с нормальной слоистостью — в theme.css (Mode 2),
+ * через light-dark().
+ */
+@layer components {
+    :root {
+        --base-color: Canvas;
+        --base-color-200: Canvas;
+        --base-color-300: GrayText;
+        --base-color-500: Canvas;
 
-@property --danger-color      { syntax: "<color>"; inherits: true; initial-value: hsl(2, 78%, 55%); }
-@property --danger-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(2, 78%, 65%); }
+        --contrast-color: CanvasText;
+        --contrast-color-100: CanvasText;
+        --contrast-color-200: CanvasText;
+        --contrast-color-300: GrayText;
+        --contrast-color-400: GrayText;
+        /* тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности) */
+        --contrast-color-500: oklch(0.216 0 0);
 
-@property --warning-color      { syntax: "<color>"; inherits: true; initial-value: hsl(27, 52%, 57%); }
-@property --warning-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(33, 70%, 64%); }
+        /* полупрозрачных ступеней без color-mix не выразить — плоский системный фолбэк */
+        --contrast-alpha-60: GrayText;
+        --contrast-alpha-40: GrayText;
+        --contrast-alpha-20: GrayText;
+        --contrast-alpha-10: GrayText;
+        --border-strong: CanvasText;
+    }
+}
 
-@property --success-color      { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 37%); }
-@property --success-color-soft { syntax: "<color>"; inherits: true; initial-value: hsl(150, 100%, 40%); }
+/* --- Семантика (значения в oklch) ----------------------------------------- */
+@property --accent-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.698 0.1858 151.5); }
+@property --accent-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.74 0.1974 151.4); }
+@property --accent-contrast   { syntax: "<color>"; inherits: true; initial-value: oklch(0.216 0 0); }
+
+@property --danger-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.609 0.2102 27.5); }
+@property --danger-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.673 0.1679 24.6); }
+
+@property --warning-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.691 0.1021 59.3); }
+@property --warning-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.776 0.1113 70.5); }
+
+@property --success-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.698 0.1858 151.5); }
+@property --success-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.74 0.1974 151.4); }
 
 /* --- Кривые перехода (универсальный syntax: easing-функции) --------------- */
 @property --ease-out    { syntax: "*"; inherits: true; initial-value: cubic-bezier(0, 0, .2, 1); }
 @property --ease-in-out { syntax: "*"; inherits: true; initial-value: cubic-bezier(.4, 0, .2, 1); }
 
 /* --- Палитра, на которую ссылаются отдельные компоненты напрямую ---------- */
-@property --blue-color-200   { syntax: "<color>"; inherits: true; initial-value: hsl(196, 53%, 53%); }
-@property --purple-color-100 { syntax: "<color>"; inherits: true; initial-value: hsl(239, 37%, 38%); }
-@property --purple-color-200 { syntax: "<color>"; inherits: true; initial-value: hsl(239, 37%, 58%); }
+@property --blue-color-200   { syntax: "<color>"; inherits: true; initial-value: oklch(0.679 0.1003 225.2); }
+@property --purple-color-100 { syntax: "<color>"; inherits: true; initial-value: oklch(0.403 0.1154 279.1); }
+@property --purple-color-200 { syntax: "<color>"; inherits: true; initial-value: oklch(0.571 0.1187 281.2); }

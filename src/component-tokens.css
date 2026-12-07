@@ -58,7 +58,7 @@
         --breadcrumbs-item-max: none;
 
         /* --- Button --- */
-        --button-spinner-width: 2px;
+        --button-spinner-width: 0.125rem;
         --button-spin-duration: 0.7s;
         --button-accent: var(--accent-color);
         --button-accent-contrast: var(--contrast-color-100);
@@ -85,12 +85,12 @@
         --group-ring: var(--accent-color-soft);
         --group-radius: calc(var(--base-gap) * 3);
         --group-item-radius: calc(var(--base-gap) * 2);
-        --group-indicator: 2px;
+        --group-indicator: 0.125rem;
         --group-duration: 0.2s;
 
         /* --- Container --- */
         --container-padding: clamp(1rem, 4vw, 2rem);
-        --container-max: 1064px;
+        --container-max: 66.5rem;
 
         /* --- Control (Checkbox/Radio) --- */
         --control-accent: var(--accent-color);
@@ -111,7 +111,7 @@
         --dialog-background: var(--base-color-200);
         --dialog-foreground: var(--contrast-color);
         --dialog-border: var(--contrast-alpha-20);
-        --dialog-backdrop: rgb(0 0 0 / 0.6);
+        --dialog-backdrop: oklch(0 0 0 / 0.6);
 
         /* --- Drawer --- */
         --drawer-size: auto;
@@ -164,12 +164,12 @@
         --json-row-size: 1.5rem;
         --json-background: var(--base-color-200);
         --json-foreground: var(--contrast-alpha-60, currentColor);
-        --json-string: var(--accent-color-soft, #ff9d47);
-        --json-number: var(--warning-color-soft, #4760ff);
-        --json-boolean: var(--danger-color-soft, #c678dd);
-        --json-null: var(--contrast-alpha-60, #aaa);
+        --json-string: var(--accent-color-soft);
+        --json-number: var(--warning-color-soft);
+        --json-boolean: var(--danger-color-soft);
+        --json-null: var(--contrast-alpha-60);
         --json-indent: 1.25rem;
-        --json-radius: var(--base-gap, 4px);
+        --json-radius: var(--base-gap, 0.25rem);
 
         /* --- Pagination --- */
         --pagination-icon-size: 1.25rem;
@@ -191,9 +191,9 @@
         --popover-scale: 0.85;
 
         /* --- Progress --- */
-        --progress-fill: var(--accent-color-soft, #3ddc84);
+        --progress-fill: var(--accent-color-soft);
         --progress-track: var(--border-strong);
-        --progress-thickness: 2px;
+        --progress-thickness: 0.125rem;
         --progress-size: auto;
         --progress-min: 10rem;
         --progress-duration: 0.3s;
@@ -201,11 +201,11 @@
         --progress-cycle: 1.2s;
 
         /* --- Range --- */
-        --range-radius: 999px;
-        --range-thumb-border: 2px;
-        --range-track: 4px;
+        --range-radius: 62.4375rem;
+        --range-thumb-border: 0.125rem;
+        --range-track: 0.25rem;
         --range-thumb: 1.25rem;
-        --range-tick: 4px;
+        --range-tick: 0.25rem;
         --range-min: 16rem;
         --range-track-background: var(--border-strong);
         --range-fill: var(--accent-color-soft);
@@ -233,7 +233,7 @@
         --select-chip-gap: var(--base-gap);
         --select-chip-padding: 0 calc(var(--base-gap) * 2);
         --select-chip-radius: var(--field-radius);
-        --select-chip-border: 1px solid var(--field-border-active);
+        --select-chip-border: 0.0625rem solid var(--field-border-active);
         --select-chip-background: transparent;
         --select-chip-background-hover: var(--contrast-alpha-10);
         --select-chip-size: var(--font-size-14, 0.875rem);
@@ -247,12 +247,12 @@
         /* --- Steps --- */
         --steps-duration: 0.16s;
         --steps-size: 2rem;
-        --steps-line: 2px;
+        --steps-line: 0.125rem;
         --steps-gap: var(--base-gap);
-        --steps-done: var(--accent-color, #22c55e);
-        --steps-current: var(--accent-color, #22c55e);
-        --steps-next: var(--contrast-alpha-40, #888);
-        --steps-error: var(--danger-color-soft, #ef4444);
+        --steps-done: var(--accent-color);
+        --steps-current: var(--accent-color);
+        --steps-next: var(--contrast-alpha-40);
+        --steps-error: var(--danger-color-soft);
         --steps-label: var(--contrast-color, currentColor);
         --steps-note: var(--contrast-alpha-60, currentColor);
 
@@ -264,8 +264,8 @@
         --switch-ring: var(--accent-color-soft);
         --switch-track-inline: calc(var(--base-size) * 2.25);
         --switch-track-block: calc(var(--base-size) * 1.25);
-        --switch-border: 1px;
-        --switch-padding: 2px;
+        --switch-border: 0.0625rem;
+        --switch-padding: 0.125rem;
         --switch-gap: calc(var(--base-gap) * 2);
         --switch-duration: 0.16s;
 
@@ -279,7 +279,7 @@
         --tabs-gap: calc(var(--base-gap) * 2);
         --tabs-padding: calc(var(--base-gap) * 2) calc(var(--base-gap) * 3);
         --tabs-radius: var(--base-gap);
-        --tabs-indicator: 2px;
+        --tabs-indicator: 0.125rem;
         --tabs-duration: 0.16s;
         --tabs-content-duration: 0.18s;
         --tabs-shift: 1rem;

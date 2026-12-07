@@ -12,7 +12,7 @@
 
     margin: auto;
     padding: var(--base-size);
-    border: var(--border-width, 1px) solid var(--dialog-border);
+    border: var(--border-width, 0.0625rem) solid var(--dialog-border);
     border-radius: var(--base-gap);
     color: var(--dialog-foreground);
     /* Приподнятая поверхность, а не цвет страницы: диалог держится на
@@ -89,7 +89,7 @@ html:has(.dialog:modal) {
 
 @media (forced-colors: active) {
     .dialog {
-        border: 2px solid CanvasText;
+        border: 0.125rem solid CanvasText;
     }
 }
 

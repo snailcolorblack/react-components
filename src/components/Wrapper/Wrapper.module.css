@@ -113,8 +113,8 @@ fieldset.wrapper {
 
 /* Кольцо фокуса нужно только тому, что вообще фокусируется. */
 .wrapper:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--accent-color-soft);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--accent-color-soft);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -126,7 +126,7 @@ fieldset.wrapper {
 
 @media (forced-colors: active) {
     .card {
-        border: 1px solid CanvasText;
+        border: 0.0625rem solid CanvasText;
     }
 }
 

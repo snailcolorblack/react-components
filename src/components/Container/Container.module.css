@@ -41,21 +41,21 @@
 
 /* Страница целиком: предел для широких экранов. */
 .wide {
-    --container-max: 1440px;
+    --container-max: 90rem;
 
     container-name: container-wide;
 }
 
 /* Обычный разворот — им набирается почти всё. */
 .normal {
-    --container-max: 1064px;
+    --container-max: 66.5rem;
 
     container-name: container-normal;
 }
 
 /* Смартфонный вид: колонка остаётся узкой и на большом экране. */
 .phone {
-    --container-max: 480px;
+    --container-max: 30rem;
 
     container-name: container-phone;
 }
@@ -70,5 +70,5 @@
 /* -------------------------------------------------------------------------- */
 
 .container .container {
-    --container-padding: 0px;
+    --container-padding: 0;
 }

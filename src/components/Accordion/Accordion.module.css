@@ -17,7 +17,7 @@
 }
 
 .accordion:not(:last-child) {
-    border-bottom: var(--border-width, 1px) solid var(--accordion-divider);
+    border-bottom: var(--border-width, 0.0625rem) solid var(--accordion-divider);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -87,7 +87,7 @@
     grid-template-rows: 0fr;
     opacity: 0;
     overflow: clip;
-    overflow-clip-margin: 2px;
+    overflow-clip-margin: 0.125rem;
     transition:
             opacity            var(--accordion-fade-out) var(--ease-in-out),
             grid-template-rows var(--accordion-duration) var(--ease-in-out),
@@ -141,8 +141,8 @@
 /* -------------------------------------------------------------------------- */
 
 .accordion:has(> .accordion_header:focus-visible) {
-    outline: var(--ring-width, 2px) solid var(--accordion-ring);
-    outline-offset: calc(var(--ring-width, 2px) * -0.5);
+    outline: var(--ring-width, 0.125rem) solid var(--accordion-ring);
+    outline-offset: calc(var(--ring-width, 0.125rem) * -0.5);
 }
 
 @media (hover: hover) and (pointer: fine) {

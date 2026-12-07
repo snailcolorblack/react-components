@@ -11,7 +11,7 @@
 
 .scroll {
     /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
-    --scroll-bleed: 0px;
+    --scroll-bleed: 0rem;
 
     /* Отступ, на котором прицепленный элемент встаёт от края. */
     /*
@@ -220,16 +220,16 @@
 @property --scroll-fade {
     syntax: '<length>';
     inherits: false;
-    initial-value: 40px;
+    initial-value: 2.5rem;
 }
 
 .scroll[data-fade][data-axis="inline"] {
     mask-image: linear-gradient(
             to right,
-            rgb(0 0 0 / var(--scroll-fade-start)) 0,
-            #000 var(--scroll-fade),
-            #000 calc(100% - var(--scroll-fade)),
-            rgb(0 0 0 / var(--scroll-fade-end)) 100%
+            oklch(0 0 0 / var(--scroll-fade-start)) 0,
+            oklch(0 0 0) var(--scroll-fade),
+            oklch(0 0 0) calc(100% - var(--scroll-fade)),
+            oklch(0 0 0 / var(--scroll-fade-end)) 100%
     );
 }
 
@@ -243,20 +243,20 @@
 [dir="rtl"] .scroll[data-fade][data-axis="inline"] {
     mask-image: linear-gradient(
             to left,
-            rgb(0 0 0 / var(--scroll-fade-start)) 0,
-            #000 var(--scroll-fade),
-            #000 calc(100% - var(--scroll-fade)),
-            rgb(0 0 0 / var(--scroll-fade-end)) 100%
+            oklch(0 0 0 / var(--scroll-fade-start)) 0,
+            oklch(0 0 0) var(--scroll-fade),
+            oklch(0 0 0) calc(100% - var(--scroll-fade)),
+            oklch(0 0 0 / var(--scroll-fade-end)) 100%
     );
 }
 
 .scroll[data-fade][data-axis="block"] {
     mask-image: linear-gradient(
             to bottom,
-            rgb(0 0 0 / var(--scroll-fade-start)) 0,
-            #000 var(--scroll-fade),
-            #000 calc(100% - var(--scroll-fade)),
-            rgb(0 0 0 / var(--scroll-fade-end)) 100%
+            oklch(0 0 0 / var(--scroll-fade-start)) 0,
+            oklch(0 0 0) var(--scroll-fade),
+            oklch(0 0 0) calc(100% - var(--scroll-fade)),
+            oklch(0 0 0 / var(--scroll-fade-end)) 100%
     );
 }
 
@@ -335,7 +335,7 @@
         inline-size: var(--scroll-arrow-size);
         block-size: var(--scroll-arrow-size);
 
-        border: var(--border-width, 1px) solid var(--scroll-arrow-border);
+        border: var(--border-width, 0.0625rem) solid var(--scroll-arrow-border);
         border-radius: var(--scroll-arrow-radius);
         font: inherit;
         color: var(--scroll-arrow-foreground);
@@ -351,8 +351,8 @@
     }
 
     .scroll[data-arrows]::scroll-button(*):focus-visible {
-        outline: var(--ring-width, 2px) solid var(--scroll-ring);
-        outline-offset: var(--ring-offset, 2px);
+        outline: var(--ring-width, 0.125rem) solid var(--scroll-ring);
+        outline-offset: var(--ring-offset, 0.125rem);
     }
 
     .scroll[data-arrows][data-axis="inline"]::scroll-button(inline-start) {
@@ -398,7 +398,7 @@
         margin: 0;
         padding: 0;
 
-        border: var(--border-width, 1px) solid var(--scroll-arrow-border, var(--contrast-alpha-20));
+        border: var(--border-width, 0.0625rem) solid var(--scroll-arrow-border, var(--contrast-alpha-20));
         border-radius: var(--scroll-arrow-radius, 50%);
         font: inherit;
         color: var(--scroll-arrow-foreground, var(--contrast-color));
@@ -413,8 +413,8 @@
     }
 
     .arrow:focus-visible {
-        outline: var(--ring-width, 2px) solid var(--scroll-ring, var(--accent-color-soft));
-        outline-offset: var(--ring-offset, 2px);
+        outline: var(--ring-width, 0.125rem) solid var(--scroll-ring, var(--accent-color-soft));
+        outline-offset: var(--ring-offset, 0.125rem);
     }
 
     .arrow[data-axis="inline"][data-side="start"] {
@@ -479,8 +479,8 @@
 /* -------------------------------------------------------------------------- */
 
 .scroll:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--scroll-ring);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--scroll-ring);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 /* -------------------------------------------------------------------------- */

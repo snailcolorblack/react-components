@@ -21,7 +21,7 @@
     place-items: center;
 
     padding: var(--button-padding);
-    border: var(--border-width, 1px) solid var(--button-border);
+    border: var(--border-width, 0.0625rem) solid var(--button-border);
     border-radius: var(--button-radius);
     cursor: pointer;
     font: inherit;
@@ -187,8 +187,8 @@
 }
 
 .button:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--button-ring);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--button-ring);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 .button:disabled:not([aria-busy="true"]),

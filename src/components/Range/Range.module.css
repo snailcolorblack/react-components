@@ -208,8 +208,8 @@
  */
 .range:has([data-input="0"]:focus-visible) [data-thumb="0"],
 .range:has([data-input="1"]:focus-visible) [data-thumb="1"] {
-    outline: var(--ring-width, 2px) solid var(--range-ring);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--range-ring);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 /* -------------------------------------------------------------------------- */

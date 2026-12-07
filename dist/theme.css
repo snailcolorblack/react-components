@@ -1,0 +1,159 @@
+/* -------------------------------------------------------------------------- */
+/*  theme.css — базовые стили компонентов (Mode 2): светлая И тёмная темы.     */
+/*                                                                            */
+/*  Подключать по желанию. Без него компоненты работают на системных дефолтах */
+/*  (Mode 1: Canvas/CanvasText, см. tokens.css). С ним — оформленный вид со    */
+/*  слоистостью, адаптивный к светлой/тёмной схеме через light-dark().         */
+/*                                                                            */
+/*  Схему выбирает color-scheme: по умолчанию «light dark» (следует за ОС и за */
+/*  ручным color-scheme потребителя). Любой токен приложение перебивает своим  */
+/*  :root. Все цвета — в oklch (перцептивно равномерная шкала светлоты);       */
+/*  hsl/rgb/hex не используются.                                               */
+/* -------------------------------------------------------------------------- */
+
+:root {
+    /* Разрешаем обе схемы; фактический выбор — системный или заданный потребителем
+       (color-scheme: dark / light на своём :root пиннит одну). */
+    color-scheme: light dark;
+
+    /* ---------------------------------------------------------------------- */
+    /*  Исходная палитра (шкалы светлоты; в компоненты идёт через семантику)   */
+    /* ---------------------------------------------------------------------- */
+
+    --white: oklch(1 0 0);
+    --black: oklch(0.17 0 0);
+
+    --green-color-100: oklch(0.554 0.1457 152);
+    --green-color-200: oklch(0.698 0.1858 151.5);
+    --green-color-300: oklch(0.74 0.1974 151.4);
+    --green-color-400: oklch(0.799 0.1391 157.7);
+
+    --blue-color-100: oklch(0.49 0.0753 225.7);
+    --blue-color-200: oklch(0.679 0.1003 225.2);
+    --blue-color-300: oklch(0.765 0.0766 223);
+
+    --purple-color-100: oklch(0.403 0.1154 279.1);
+    --purple-color-200: oklch(0.571 0.1187 281.2);
+    --purple-color-300: oklch(0.676 0.0873 283.1);
+
+    --orange-color-100: oklch(0.614 0.1123 57.7);
+    --orange-color-200: oklch(0.691 0.1021 59.3);
+    --orange-color-300: oklch(0.712 0.0949 59.7);
+    --orange-color-400: oklch(0.776 0.1113 70.5);
+
+    --red-color-100: oklch(0.543 0.2062 28.7);
+    --red-color-200: oklch(0.609 0.2102 27.5);
+    --red-color-300: oklch(0.673 0.1679 24.6);
+
+    /* ---------------------------------------------------------------------- */
+    /*  Поверхности — light-dark(светлая, тёмная)                              */
+    /*                                                                        */
+    /*  base-color — страница, base-color-200 — приподнятое поверх неё        */
+    /*  (диалог, поповер, карточка). Разница светлоты создаёт ощущение слоя.  */
+    /* ---------------------------------------------------------------------- */
+
+    --base-color:     light-dark(var(--white),        var(--black));
+    --base-color-100: light-dark(oklch(0.977 0 0),    oklch(0 0 0));
+    --base-color-200: light-dark(oklch(0.97 0 0),     oklch(0.27 0.0078 233));
+    --base-color-300: light-dark(oklch(0.845 0 0),    oklch(0.399 0 0));
+    --base-color-400: light-dark(oklch(0.7 0 0),      oklch(0.529 0.0185 233.1));
+    --base-color-500: light-dark(oklch(0.939 0 0),    oklch(0.317 0.0119 253.4));
+
+    /* ---------------------------------------------------------------------- */
+    /*  Текст — light-dark(светлая, тёмная)                                    */
+    /*                                                                        */
+    /*  contrast-color-500 — тёмный в обеих темах: текст поверх СВЕТЛОЙ/яркой */
+    /*  заливки (акцентная кнопка), а не поверх страницы.                     */
+    /* ---------------------------------------------------------------------- */
+
+    --contrast-color:     light-dark(oklch(0.216 0 0), var(--white));
+    --contrast-color-100: light-dark(oklch(0.216 0 0), oklch(1 0 0));
+    --contrast-color-200: light-dark(oklch(0.27 0 0),  oklch(0.962 0.0047 236.5));
+    --contrast-color-300: light-dark(oklch(0.51 0 0),  oklch(0.781 0 0));
+    --contrast-color-400: light-dark(oklch(0.598 0 0), oklch(0.617 0.0204 233.1));
+    --contrast-color-500: oklch(0.216 0 0);
+
+    /* Полупрозрачные ступени — тёмные марки по светлому фону / светлые по тёмному.
+       Прямой oklch с alpha (чёрный = L0, белый = L1). */
+    --contrast-alpha-60: light-dark(oklch(0 0 0 / 0.60), oklch(1 0 0 / 0.60));
+    --contrast-alpha-40: light-dark(oklch(0 0 0 / 0.40), oklch(1 0 0 / 0.40));
+    --contrast-alpha-20: light-dark(oklch(0 0 0 / 0.20), oklch(1 0 0 / 0.20));
+    --contrast-alpha-10: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.10));
+
+    /* Граница элемента управления: WCAG 1.4.11 требует 3:1. */
+    --border-strong: light-dark(oklch(0 0 0 / 0.50), oklch(1 0 0 / 0.50));
+
+    /* ---------------------------------------------------------------------- */
+    /*  Семантика                                                             */
+    /*                                                                        */
+    /*  Заливка (base) — один тон на обе темы. -soft (текст/кольцо тем же     */
+    /*  тоном) темнее на светлой теме и светлее на тёмной — ради контраста.   */
+    /* ---------------------------------------------------------------------- */
+
+    --accent-color: var(--green-color-200);
+    --accent-color-soft: light-dark(var(--green-color-100), var(--green-color-300));
+    --accent-contrast: var(--contrast-color-500);
+
+    --danger-color: var(--red-color-200);
+    --danger-color-soft: light-dark(var(--red-color-100), var(--red-color-300));
+
+    --warning-color: var(--orange-color-200);
+    --warning-color-soft: light-dark(var(--orange-color-100), var(--orange-color-400));
+
+    --success-color: var(--green-color-200);
+    --success-color-soft: light-dark(var(--green-color-100), var(--green-color-300));
+
+    /* ---------------------------------------------------------------------- */
+    /*  Ритм, размер и движение                                              */
+    /* ---------------------------------------------------------------------- */
+
+    --base-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.05rem);
+    --base-gap: clamp(0.2rem, 0.18rem + 0.1vw, 0.3rem);
+
+    --border-width: 0.0625rem;
+    --ring-width: 0.125rem;
+    --ring-offset: 0.125rem;
+
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --duration-fast: .12s;
+    --ease-out: cubic-bezier(0, 0, .2, 1);
+    --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+}
+
+/*
+ * Дефолты страницы. Mode 2 оформляет не только компоненты, но и сам body —
+ * фон и текст берут те же токены (light-dark), так что страница и компоненты
+ * в одной теме. Простой селектор body: твой :root/body или свой класс легко
+ * перебивают. Без theme.css (Mode 1) body не трогается — задаёшь сам.
+ *
+ * font-size: 1rem — стандартный размер, завязанный на КОРНЕВОЙ font-size. Мы
+ * нигде не фиксируем html { font-size } в px, поэтому корень = настройка размера
+ * шрифта в браузере, а 1rem и вся rem-вёрстка компонентов тянутся за ней. Смена
+ * размера шрифта в браузере масштабирует весь интерфейс.
+ */
+body {
+    font-size: 1rem;
+    line-height: 1.5;
+    background-color: var(--base-color);
+    color: var(--contrast-color);
+}
+
+/*
+ * Просьба системы о большем контрасте: полупрозрачное плотнее, вторичный текст
+ * ближе к основному, штрихи толще. Значения — тоже light-dark/oklch.
+ */
+@media (prefers-contrast: more) {
+    :root {
+        --contrast-alpha-60: light-dark(oklch(0 0 0 / 0.90), oklch(1 0 0 / 0.90));
+        --contrast-alpha-40: light-dark(oklch(0 0 0 / 0.80), oklch(1 0 0 / 0.80));
+        --contrast-alpha-20: light-dark(oklch(0 0 0 / 0.60), oklch(1 0 0 / 0.60));
+        --border-strong: var(--contrast-color);
+        --contrast-color-300: var(--contrast-color);
+        --contrast-color-400: var(--contrast-color-200);
+        --border-width: 0.125rem;
+        --ring-width: 0.1875rem;
+    }
+}

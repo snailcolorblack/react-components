@@ -155,8 +155,8 @@
 }
 
 .item:where(:focus-visible) {
-    outline: var(--ring-width, 2px) solid var(--dropdown-ring);
-    outline-offset: calc(var(--ring-width, 2px) * -1);
+    outline: var(--ring-width, 0.125rem) solid var(--dropdown-ring);
+    outline-offset: calc(var(--ring-width, 0.125rem) * -1);
 }
 
 .danger {
@@ -190,7 +190,7 @@
 }
 
 .separator {
-    block-size: 1px;
+    block-size: 0.0625rem;
     margin-block: var(--base-gap);
     background-color: var(--dropdown-separator);
 }

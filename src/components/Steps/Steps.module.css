@@ -73,8 +73,8 @@ button.hit {
 }
 
 button.hit:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--accent-color-soft);
-    outline-offset: calc(var(--ring-offset, 2px) * 2);
+    outline: var(--ring-width, 0.125rem) solid var(--accent-color-soft);
+    outline-offset: calc(var(--ring-offset, 0.125rem) * 2);
     border-radius: var(--base-gap);
 }
 
@@ -120,7 +120,7 @@ button.hit:focus-visible {
 
 .item[data-state="done"] .mark {
     border-color: var(--steps-done);
-    color: var(--base-color, #000);
+    color: var(--base-color);
     background-color: var(--steps-done);
 }
 
@@ -175,8 +175,8 @@ button.hit:focus-visible {
      * Замерено — с меньшей длиной линия висела в стороне от кружков
      * и читалась как отдельная чёрточка, а не как связь.
      */
-    inset-block-end: calc(100% + 2px);
-    block-size: calc(var(--base-size) * 1.5 - 4px);
+    inset-block-end: calc(100% + 0.125rem);
+    block-size: calc(var(--base-size) * 1.5 - 0.25rem);
     inline-size: var(--steps-line);
 }
 
@@ -264,9 +264,9 @@ button.hit:focus-visible {
  */
 .sr {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: -0.0625rem;
     padding: 0;
     border: 0;
     overflow: hidden;
@@ -346,8 +346,8 @@ button.hit:focus-visible {
     }
 
     .item[data-state="current"] .mark {
-        outline: 2px solid CanvasText;
-        outline-offset: var(--ring-offset, 2px);
+        outline: 0.125rem solid CanvasText;
+        outline-offset: var(--ring-offset, 0.125rem);
     }
 
     .steps[data-ident="mark"] .item::before,

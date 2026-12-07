@@ -120,8 +120,8 @@
 }
 
 .content:focus-visible {
-    outline: var(--ring-width, 2px) solid var(--tabs-ring);
-    outline-offset: var(--ring-offset, 2px);
+    outline: var(--ring-width, 0.125rem) solid var(--tabs-ring);
+    outline-offset: var(--ring-offset, 0.125rem);
 }
 
 /*

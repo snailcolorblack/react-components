@@ -1,30 +1,23 @@
 /* -------------------------------------------------------------------------- */
-/*  tokens.css — автономные дефолты токенов (едут в styles.css).              */
+/*  tokens.css — структурный скелет (едет в styles.css, Mode 1).              */
 /*                                                                            */
-/*  Mode 1: без theme.css и без :root потребителя компонент всё равно         */
-/*  работает. Дефолты объявлены двумя способами:                              */
+/*  Здесь ТОЛЬКО структура: единица ритма, типографическая шкала, контейнер,  */
+/*  толщины/вес/тайминг + easing. На них держится раскладка и геометрия,      */
+/*  поэтому без них компоненты бы ломались (пустой calc и т.п.).              */
 /*                                                                            */
-/*   • Длины (ритм, шкала, контейнер) и цвета поверхностей/текста — обычным    */
-/*     :root в @layer components. В rem (масштаб под размер шрифта браузера)   */
-/*     и системными (Canvas/CanvasText, следят за color-scheme). @property     */
-/*     тут НЕЛЬЗЯ: он запёк бы системные цвета и не принял бы rem в длинах.    */
+/*  ЦВЕТОВ ЗДЕСЬ НЕТ. Без theme.css и без :root потребителя компоненты        */
+/*  функциональны, но «голые» — без цветов (фон/текст/рамки не заданы). Цвета  */
+/*  задаёшь сам в своём :root или подключаешь theme.css (Mode 2), где лежит    */
+/*  весь заполненный набор палитры через light-dark()/oklch.                  */
 /*                                                                            */
-/*   • Семантика (oklch-литералы) и easing — через @property с initial-value: */
-/*     им запекание не вредит, а регистрация даёт типобезопасный дефолт.       */
-/*                                                                            */
-/*  theme.css и :root приложения перебивают любое (неслоёное > @layer >        */
-/*  @property initial-value). @property — Baseline Safari 16.4+/Chrome 85+.    */
+/*  Длины — обычным :root в @layer (а не @property): initial-value для длины   */
+/*  обязан быть computationally independent, rem там невалиден; а нам нужен    */
+/*  rem, чтобы размеры масштабировались сменой размера шрифта в браузере.      */
+/*  easing — @property (универсальный syntax). theme.css/:root перебивают      */
+/*  любое (неслоёное > @layer).                                               */
 /* -------------------------------------------------------------------------- */
 
-/* --- Длины: ритм, шкала, контейнер (в rem, обычным :root в @layer) --------- */
-/*
- * НЕ через @property: initial-value для длины обязан быть computationally
- * independent, то есть БЕЗ font-relative единиц — rem там невалиден и упал бы
- * в px. А нам нужен именно rem, чтобы размеры масштабировались при смене размера
- * шрифта в браузере (rem = доля корневого font-size = системной настройки).
- * Обычное объявление в @layer сохраняет rem и перебивается :root/theme.css.
- * calc(var(--base-gap) * N) не отваливается: дефолт всегда едет в styles.css.
- */
+/* --- Длины: ритм, шкала, контейнер, толщины, вес, тайминг ------------------ */
 @layer components {
     :root {
         --base-size: 1rem;
@@ -45,9 +38,6 @@
         --container-max: 66.5rem;
         --container-padding: 1rem;
 
-        /* Толщины, вес, тайминг — ритм общий для обоих режимов, не тема.
-           Поэтому здесь (Mode 1), а не в theme.css: иначе размеры «плыли» бы
-           при подключении темы. */
         --border-width: 0.0625rem;
         --ring-width: 0.125rem;
         --ring-offset: 0.125rem;
@@ -60,64 +50,6 @@
     }
 }
 
-/* --- Поверхности, текст, полупрозрачные ступени (Mode 1: системный дефолт) -- */
-/*
- * Автономный дефолт — СИСТЕМНЫЕ цвета (Canvas/CanvasText/GrayText): без theme.css
- * компонент берёт нативный фон/текст ОС и сам следит за color-scheme (светлая/
- * тёмная система и ручной color-scheme на :root потребителя). Это «Mode 1».
- *
- * ВАЖНО: объявлены обычным :root в @layer, а НЕ через @property. Зарегистрированное
- * @property { syntax: "<color>" } ЗАПЕКАЕТ системный цвет в фиксированный rgb при
- * вычислении — и он перестаёт реагировать на color-scheme (проверено). Обычное
- * объявление сохраняет динамику. @layer — чтобы :root потребителя и theme.css
- * (оба неслоёные) перебивали дефолт независимо от порядка импорта.
- *
- * Базовые светлые/тёмные стили с нормальной слоистостью — в theme.css (Mode 2),
- * через light-dark().
- */
-@layer components {
-    :root {
-        --base-color: Canvas;
-        --base-color-200: Canvas;
-        --base-color-300: GrayText;
-        --base-color-500: Canvas;
-
-        --contrast-color: CanvasText;
-        --contrast-color-100: CanvasText;
-        --contrast-color-200: CanvasText;
-        --contrast-color-300: GrayText;
-        --contrast-color-400: GrayText;
-        /* тёмный текст поверх СВЕТЛОЙ/яркой заливки (не поверхности) */
-        --contrast-color-500: oklch(0.216 0 0);
-
-        /* полупрозрачных ступеней без color-mix не выразить — плоский системный фолбэк */
-        --contrast-alpha-60: GrayText;
-        --contrast-alpha-40: GrayText;
-        --contrast-alpha-20: GrayText;
-        --contrast-alpha-10: GrayText;
-        --border-strong: CanvasText;
-    }
-}
-
-/* --- Семантика (значения в oklch) ----------------------------------------- */
-@property --accent-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.698 0.1858 151.5); }
-@property --accent-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.74 0.1974 151.4); }
-@property --accent-contrast   { syntax: "<color>"; inherits: true; initial-value: oklch(0.216 0 0); }
-
-@property --danger-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.609 0.2102 27.5); }
-@property --danger-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.673 0.1679 24.6); }
-
-@property --warning-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.691 0.1021 59.3); }
-@property --warning-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.776 0.1113 70.5); }
-
-@property --success-color      { syntax: "<color>"; inherits: true; initial-value: oklch(0.698 0.1858 151.5); }
-@property --success-color-soft { syntax: "<color>"; inherits: true; initial-value: oklch(0.74 0.1974 151.4); }
-
 /* --- Кривые перехода (универсальный syntax: easing-функции) --------------- */
 @property --ease-out    { syntax: "*"; inherits: true; initial-value: cubic-bezier(0, 0, .2, 1); }
 @property --ease-in-out { syntax: "*"; inherits: true; initial-value: cubic-bezier(.4, 0, .2, 1); }
-
-/* --- Палитра, на которую ссылаются отдельные компоненты напрямую ---------- */
-@property --blue-color-200   { syntax: "<color>"; inherits: true; initial-value: oklch(0.679 0.1003 225.2); }
-@property --purple-color-100 { syntax: "<color>"; inherits: true; initial-value: oklch(0.403 0.1154 279.1); }
-@property --purple-color-200 { syntax: "<color>"; inherits: true; initial-value: oklch(0.571 0.1187 281.2); }

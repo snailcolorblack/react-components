@@ -949,30 +949,30 @@ function tt(e, t, n) {
 	e.scrollBy({ left: e.clientWidth * .85 * n * r });
 }
 var nt = {
-	scroll: "_scroll_1hm7h_12",
-	"scroll-fade-start": "_scroll-fade-start_1hm7h_1",
-	"scroll-fade-end": "_scroll-fade-end_1hm7h_1",
-	arrow: "_arrow_1hm7h_317"
+	scroll: "_scroll_1rkn1_12",
+	"scroll-fade-start": "_scroll-fade-start_1rkn1_1",
+	"scroll-fade-end": "_scroll-fade-end_1rkn1_1",
+	arrow: "_arrow_1rkn1_335"
 }, rt = /* @__PURE__ */ new Set(["div", "span"]);
-function it({ as: r, axis: i = "inline", mode: a = "smooth", label: o, trap: s = !1, fade: l = !1, arrows: d = !1, startLabel: p, endLabel: g, bleed: _ = !1, bar: v = !0, className: y = "", children: b, ref: x, ...S }) {
-	let [C, w] = h(!1), T = m(null), E = U(c((e) => {
-		T.current = e, typeof x == "function" ? x(e) : x && (x.current = e);
-	}, [x])), { edges: D, needArrows: O } = et(T, i, l, d), k = `--scroll-${u().replace(/[^a-z0-9]/gi, "")}`;
+function it({ as: r, axis: i = "inline", direction: a, mode: o = "smooth", label: s, trap: l = !1, fade: d = !1, arrows: p = !1, startLabel: g, endLabel: _, bleed: v = !1, bar: y = !0, className: b = "", children: x, ref: S, ...C }) {
+	let [w, T] = h(!1), E = m(null), D = U(c((e) => {
+		E.current = e, typeof S == "function" ? S(e) : S && (S.current = e);
+	}, [S])), { edges: O, needArrows: k } = et(E, i, d, p), A = `--scroll-${u().replace(/[^a-z0-9]/gi, "")}`;
 	f(() => {
-		let e = T.current;
-		e !== null && (O ? (e.style.setProperty("anchor-name", k), e.style.setProperty("--scroll-anchor", k)) : (e.style.removeProperty("anchor-name"), e.style.removeProperty("--scroll-anchor")));
-	}, [O, k]);
-	let A = r ?? "div", j = typeof A == "string" ? A : "", M = S, N = [nt.scroll, y].filter(Boolean).join(" ");
+		let e = E.current;
+		e !== null && (k ? (e.style.setProperty("anchor-name", A), e.style.setProperty("--scroll-anchor", A)) : (e.style.removeProperty("anchor-name"), e.style.removeProperty("--scroll-anchor")));
+	}, [k, A]);
+	let j = r ?? "div", M = typeof j == "string" ? j : "", N = C, P = [nt.scroll, b].filter(Boolean).join(" ");
 	return f(() => {
-		let e = T.current;
+		let e = E.current;
 		if (e === null) return;
 		let t = [...e.querySelectorAll(Je)].some((e) => !e.hasAttribute("data-scroll-arrow"));
-		w(!t);
-	}, [b]), f(() => {
-		let e = T.current;
-		if (e === null || _ === !1) return;
-		if (typeof _ == "string") {
-			e.style.setProperty("--scroll-bleed", _);
+		T(!t);
+	}, [x]), f(() => {
+		let e = E.current;
+		if (e === null || v === !1) return;
+		if (typeof v == "string") {
+			e.style.setProperty("--scroll-bleed", v);
 			return;
 		}
 		let t = e.parentElement;
@@ -981,39 +981,40 @@ function it({ as: r, axis: i = "inline", mode: a = "smooth", label: o, trap: s =
 		e.style.setProperty("--scroll-bleed", r);
 	}, [
 		i,
-		_,
-		b
+		v,
+		x
 	]), f(() => {
-		let e = T.current;
-		e !== null && d && (e.style.setProperty("--scroll-arrow-start-label", JSON.stringify(p)), e.style.setProperty("--scroll-arrow-end-label", JSON.stringify(g)));
+		let e = E.current;
+		e !== null && p && (e.style.setProperty("--scroll-arrow-start-label", JSON.stringify(g)), e.style.setProperty("--scroll-arrow-end-label", JSON.stringify(_)));
 	}, [
-		d,
 		p,
-		g
-	]), /* @__PURE__ */ n(A, {
-		...S,
-		ref: E,
+		g,
+		_
+	]), /* @__PURE__ */ n(j, {
+		...C,
+		ref: D,
 		"data-axis": i,
-		"data-mode": a,
-		"data-trap": s || void 0,
-		"data-fade": l || void 0,
-		"data-arrows": d || void 0,
-		"data-bleed": _ === !1 ? void 0 : "",
-		"data-bar": v ? void 0 : "none",
-		tabIndex: C ? M.tabIndex ?? 0 : M.tabIndex,
-		role: C && rt.has(j) ? M.role ?? "group" : M.role,
-		"aria-label": o === void 0 ? M["aria-label"] : o,
-		className: N,
-		children: [b, O && /* @__PURE__ */ n(e, { children: [/* @__PURE__ */ t("button", {
+		"data-direction": a,
+		"data-mode": o,
+		"data-trap": l || void 0,
+		"data-fade": d || void 0,
+		"data-arrows": p || void 0,
+		"data-bleed": v === !1 ? void 0 : "",
+		"data-bar": y ? void 0 : "none",
+		tabIndex: w ? N.tabIndex ?? 0 : N.tabIndex,
+		role: w && rt.has(M) ? N.role ?? "group" : N.role,
+		"aria-label": s === void 0 ? N["aria-label"] : s,
+		className: P,
+		children: [x, k && /* @__PURE__ */ n(e, { children: [/* @__PURE__ */ t("button", {
 			type: "button",
 			className: nt.arrow,
 			"data-axis": i,
 			"data-scroll-arrow": "",
 			"data-side": "start",
-			disabled: D.start,
-			"aria-label": D.startLabel,
+			disabled: O.start,
+			"aria-label": O.startLabel,
 			onClick: () => {
-				T.current && tt(T.current, i, -1);
+				E.current && tt(E.current, i, -1);
 			}
 		}), /* @__PURE__ */ t("button", {
 			type: "button",
@@ -1021,10 +1022,10 @@ function it({ as: r, axis: i = "inline", mode: a = "smooth", label: o, trap: s =
 			"data-axis": i,
 			"data-scroll-arrow": "",
 			"data-side": "end",
-			disabled: D.end,
-			"aria-label": D.endLabel,
+			disabled: O.end,
+			"aria-label": O.endLabel,
 			onClick: () => {
-				T.current && tt(T.current, i, 1);
+				E.current && tt(E.current, i, 1);
 			}
 		})] })]
 	});

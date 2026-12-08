@@ -11,6 +11,14 @@ import type {ComponentPropsWithRef, ElementType} from 'react';
 export type ScrollAxis = 'inline' | 'block';
 
 /**
+ * Раскладка прямых детей: `row` — в ряд (flex-row), `column` — в колонку
+ * (flex-column). По умолчанию не задана — лента раскладку НЕ навязывает
+ * (блочный поток), её делаешь сам. Удобно для горизонтальной ленты (`row`),
+ * чтобы не писать display:flex руками. Зазор между детьми — свой `gap` в style.
+ */
+export type ScrollDirection = 'row' | 'column';
+
+/**
  * Как лента останавливается.
  *
  * `smooth` — свободно, где отпустили; `fixed` — прицепляясь к началу
@@ -32,6 +40,12 @@ interface ScrollOwnProps {
     as?: ElementType
     /** По какой оси. По умолчанию вдоль строки. */
     axis?: ScrollAxis
+    /**
+     * Раскладка детей flex-ом: `row` (в ряд) или `column` (в колонку).
+     * Не задано — лента раскладку не навязывает. Обычно `row` идёт с
+     * `axis="inline"`, `column` — с `axis="block"`.
+     */
+    direction?: ScrollDirection
     /** Свободно или с привязкой к элементам. По умолчанию свободно. */
     mode?: ScrollMode
     /**

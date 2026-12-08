@@ -45,6 +45,7 @@ const ROLELESS = new Set(['div', 'span']);
 function Scroll<T extends ElementType = 'div'>({
                                                    as,
                                                    axis = 'inline',
+                                                   direction,
                                                    mode = 'smooth',
                                                    label,
                                                    trap = false,
@@ -193,6 +194,7 @@ function Scroll<T extends ElementType = 'div'>({
              * один на все ленты и не перевешивается при смене пропа.
              */
             data-axis={axis}
+            data-direction={direction}
             data-mode={mode}
             data-trap={trap || undefined}
             data-fade={fade || undefined}

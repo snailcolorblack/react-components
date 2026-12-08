@@ -153,11 +153,11 @@
 }
 
 .scroll[data-mode="fixed"][data-axis="inline"] {
-    scroll-snap-type: inline mandatory;
+    scroll-snap-type: inline var(--scroll-snap, mandatory);
 }
 
 .scroll[data-mode="fixed"][data-axis="block"] {
-    scroll-snap-type: block mandatory;
+    scroll-snap-type: block var(--scroll-snap, mandatory);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -89,8 +89,9 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import type {CSSProperties} from "react";
+import {useEffect, type CSSProperties} from "react";
 import type {PopoverPlacement, PopoverProps} from "./Popover.interface.ts";
+import {installAnchorFallback} from './Popover.fallback.ts';
 import styles from './Popover.module.css'
 
 /*
@@ -132,6 +133,10 @@ function Popover({
                      style,
                      ...props
                  }: PopoverProps) {
+
+    /* Fallback-позиционирование для движков без anchor positioning.
+       Идемпотентно, на современных браузерах — no-op. */
+    useEffect(installAnchorFallback, []);
 
     const placementStyle = {
         ...style,

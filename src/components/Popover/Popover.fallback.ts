@@ -16,11 +16,6 @@
 /*  (у него то же событие) сюда не попадают.                                  */
 /* -------------------------------------------------------------------------- */
 
-const NATIVE = typeof document === 'undefined'
-    || typeof CSS === 'undefined'
-    || !CSS.supports
-    || CSS.supports('position-area', 'block-end');
-
 /* Поле до края экрана, когда окно упирается в него поперёк оси раскрытия. */
 const EDGE = 8;
 
@@ -97,7 +92,27 @@ function place(popup: HTMLElement) {
     popup.style.setProperty('--anchor-sign-y', String(signY));
 }
 
-if (!NATIVE) {
+let installed = false;
+
+/**
+ * Ставит fallback-позиционирование поповеров для движков без anchor positioning.
+ * Идемпотентна: один глобальный слушатель на документ, повторные вызовы — no-op.
+ * На движках с нативной поддержкой НИЧЕГО не вешает (ранний выход).
+ *
+ * Вызывается из useEffect у Popover и Tooltip — так код достижим и не вырезается
+ * tree-shaking'ом потребителя (sideEffects пакета покрывают только CSS).
+ */
+export function installAnchorFallback() {
+    if (installed) return;
+    installed = true;
+
+    const NATIVE = typeof document === 'undefined'
+        || typeof CSS === 'undefined'
+        || !CSS.supports
+        || CSS.supports('position-area', 'block-end');
+
+    if (NATIVE) return;
+
     document.addEventListener('toggle', event => {
         const popup = event.target as HTMLElement;
 
@@ -116,5 +131,3 @@ if (!NATIVE) {
     addEventListener('scroll', follow, {capture: true, passive: true});
     addEventListener('resize', follow);
 }
-
-export {};

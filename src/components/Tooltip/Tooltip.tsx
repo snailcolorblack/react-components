@@ -79,6 +79,7 @@
 
 import {cloneElement, useEffect, useId, useRef, type PointerEvent, type FocusEvent, type CSSProperties} from 'react';
 import {FOCUSABLE} from '../focusable.ts';
+import {installAnchorFallback} from '../Popover/Popover.fallback.ts';
 import type {TooltipPlacement, TooltipProps} from './Tooltip.interface.ts';
 import styles from './Tooltip.module.css';
 
@@ -121,6 +122,9 @@ function Tooltip({
                      style,
                      ...props
                  }: TooltipProps) {
+
+    /* Fallback-позиционирование для движков без anchor positioning. */
+    useEffect(installAnchorFallback, []);
 
     const id = useId();
     const tooltipRef = useRef<HTMLDivElement>(null);

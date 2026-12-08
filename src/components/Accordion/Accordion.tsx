@@ -105,11 +105,12 @@ function AccordionHeader({
     return (
         <summary className={classes} {...props}>
             <Typography as={Title} className={styles.accordion_header__title}>{children}</Typography>
-            {icon !== undefined && (
-                <div className={styles.icon} aria-hidden="true">
-                    {icon}
-                </div>
-            )}
+            <div
+                className={[styles.icon, icon === undefined && styles.icon_default].filter(Boolean).join(' ')}
+                aria-hidden="true"
+            >
+                {icon}
+            </div>
         </summary>
     );
 }

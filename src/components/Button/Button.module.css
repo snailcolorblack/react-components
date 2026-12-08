@@ -21,7 +21,9 @@
     place-items: center;
 
     padding: var(--button-padding);
-    border: var(--border-width, 0.0625rem) solid var(--button-border, var(--button-border-default));
+    /* currentColor — финальный фолбэк: без theme.css (цветов нет) кнопка всё
+       равно видна рамкой по цвету текста. INLINE снимает рамку своим border: 0. */
+    border: var(--border-width, 0.0625rem) solid var(--button-border, var(--button-border-default, currentColor));
     border-radius: var(--button-radius);
     cursor: pointer;
     font: inherit;

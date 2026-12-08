@@ -60,6 +60,34 @@
 }
 
 /*
+ * Значок по умолчанию (когда icon не передан): «плюс» из двух полос
+ * currentColor — виден и без theme.css. Общий поворот .icon на 45° при
+ * открытии превращает его в «крестик». Размер в em — тянется за шрифтом.
+ */
+.icon_default {
+    position: relative;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+}
+
+.icon_default::before,
+.icon_default::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    block-size: 0.125em;
+    translate: 0 -50%;
+    border-radius: 0.0625em;
+    background-color: currentColor;
+}
+
+.icon_default::after {
+    rotate: 90deg;
+}
+
+/*
  * Раскрытый заголовок красится акцентом. Цвет задан через переменную
  * заголовка, а не прямым color: тогда ховер ниже перекрывает его одним
  * правилом, не воюя со специфичностью.

@@ -73,13 +73,15 @@ describe('Accordion', () => {
         expect(icon).toHaveAttribute('aria-hidden', 'true');
     });
 
-    it('без пропа icon места под значок нет', () => {
+    it('без пропа icon показывается значок по умолчанию (+)', () => {
         const {container} = render(
             <Accordion>
                 <Accordion.Header>Заголовок</Accordion.Header>
             </Accordion>
         );
-        expect(container.querySelector('summary > div')).toBeNull();
+        const marker = container.querySelector('summary > div');
+        expect(marker).not.toBeNull();
+        expect(marker?.className).toMatch(/icon_default/);
     });
 
     it('открывается с клавиатуры силами браузера', async () => {

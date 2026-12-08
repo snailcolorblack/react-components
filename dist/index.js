@@ -72,11 +72,12 @@ function S({ as: e, variant: n, className: r = "", ...i }) {
 	});
 }
 var C = {
-	accordion: "_accordion_108ge_5",
-	accordion_header: "_accordion_header_108ge_27",
-	accordion_header__title: "_accordion_header__title_108ge_41",
-	icon: "_icon_108ge_56",
-	accordion_content: "_accordion_content_108ge_123"
+	accordion: "_accordion_6ahxt_5",
+	accordion_header: "_accordion_header_6ahxt_27",
+	accordion_header__title: "_accordion_header__title_6ahxt_41",
+	icon: "_icon_6ahxt_56",
+	icon_default: "_icon_default_6ahxt_67",
+	accordion_content: "_accordion_content_6ahxt_151"
 };
 //#endregion
 //#region src/components/Accordion/Accordion.tsx
@@ -97,8 +98,8 @@ function T({ icon: e, as: r = "span", className: i = "", children: a, ...o }) {
 			as: r,
 			className: C.accordion_header__title,
 			children: a
-		}), e !== void 0 && /* @__PURE__ */ t("div", {
-			className: C.icon,
+		}), /* @__PURE__ */ t("div", {
+			className: [C.icon, e === void 0 && C.icon_default].filter(Boolean).join(" "),
 			"aria-hidden": "true",
 			children: e
 		})]
@@ -114,9 +115,9 @@ function E({ className: e = "", children: n, ...r }) {
 }
 w.Header = T, w.Content = E;
 var D = {
-	alert: "_alert_10qq3_15",
-	icon: "_icon_10qq3_59",
-	word: "_word_10qq3_75"
+	alert: "_alert_1dm3v_15",
+	icon: "_icon_1dm3v_63",
+	word: "_word_1dm3v_79"
 };
 //#endregion
 //#region src/components/Alert/Alert.tsx
@@ -153,16 +154,16 @@ function A(e, t, n) {
 	})) : r instanceof HTMLDialogElement ? (e === "show-modal" && !r.open && r.showModal(), e === "close" && r.open && r.close(), e === "request-close" && r.open && (r.requestClose ? r.requestClose() : r.close())) : (e === "toggle-popover" && r.togglePopover(), e === "show-popover" && !r.matches(":popover-open") && r.showPopover(), e === "hide-popover" && r.matches(":popover-open") && r.hidePopover()));
 }
 var j = {
-	button: "_button_1hg4u_1",
-	default: "_default_1hg4u_62",
-	contrast: "_contrast_1hg4u_66",
-	outline: "_outline_1hg4u_75",
-	inline: "_inline_1hg4u_101",
-	full: "_full_1hg4u_122",
-	fill: "_fill_1hg4u_126",
-	label: "_label_1hg4u_211",
-	spinner: "_spinner_1hg4u_221",
-	"button-spin": "_button-spin_1hg4u_1"
+	button: "_button_o678j_1",
+	default: "_default_o678j_64",
+	contrast: "_contrast_o678j_68",
+	outline: "_outline_o678j_77",
+	inline: "_inline_o678j_103",
+	full: "_full_o678j_124",
+	fill: "_fill_o678j_128",
+	label: "_label_o678j_213",
+	spinner: "_spinner_o678j_223",
+	"button-spin": "_button-spin_o678j_1"
 }, M = {
 	DEFAULT: j.default,
 	CONTRAST: j.contrast,

@@ -32,8 +32,9 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import {useCallback, useLayoutEffect, useRef, useState, type ElementType, type Ref} from 'react';
+import {useCallback, useId, useLayoutEffect, useRef, useState, type ElementType, type Ref} from 'react';
 import {FOCUSABLE} from '../focusable.ts';
+import {page, useScrollFallback} from './Scroll.fallback.ts';
 import {useWheel} from './Scroll.wheel.ts';
 import type {ScrollProps} from './Scroll.interface.ts';
 import styles from './Scroll.module.css';
@@ -80,6 +81,34 @@ function Scroll<T extends ElementType = 'div'>({
     }, [ref]);
     const attach = useWheel(fanout as Ref<HTMLElement>);
 
+    /*
+     * Fallback растушёвки/стрелок для движков без scroll-driven анимаций и
+     * ::scroll-button(). Хук сам пишет --scroll-fade-* и отдаёт состояние краёв;
+     * на поддерживающих движках не подписывается ни на что.
+     */
+    const {edges, needArrows} = useScrollFallback(nodeRef, axis, fade, arrows);
+    /* Уникальное имя якоря на ленту — к нему привязываются fallback-стрелки
+       (position-anchor). CSS-ident, поэтому из useId убираем двоеточия. */
+    const anchorName = `--scroll-${useId().replace(/[^a-z0-9]/gi, '')}`;
+
+    /*
+     * anchor-name ставим ТОЛЬКО когда рисуем свои стрелки: иначе перебили бы
+     * инлайном якорь --scroll-strip, которым пользуется нативный ::scroll-button.
+     */
+    useLayoutEffect(() => {
+        const node = nodeRef.current;
+
+        if (node === null) return;
+
+        if (needArrows) {
+            node.style.setProperty('anchor-name', anchorName);
+            node.style.setProperty('--scroll-anchor', anchorName);
+        } else {
+            node.style.removeProperty('anchor-name');
+            node.style.removeProperty('--scroll-anchor');
+        }
+    }, [needArrows, anchorName]);
+
     const Component = (as ?? 'div') as ElementType;
     const tag = typeof Component === 'string' ? Component : '';
     /*
@@ -96,7 +125,12 @@ function Scroll<T extends ElementType = 'div'>({
 
         if (node === null) return;
 
-        setStandalone(node.querySelector(FOCUSABLE) === null);
+        /* Свои fallback-стрелки не считаем содержимым: они фокусируемы, но
+           относятся к самой ленте, а не к тому, ради чего ей нужна остановка. */
+        const hasContent = [...node.querySelectorAll(FOCUSABLE)]
+            .some(el => !el.hasAttribute('data-scroll-arrow'));
+
+        setStandalone(!hasContent);
     }, [children]);
 
     /*
@@ -171,6 +205,36 @@ function Scroll<T extends ElementType = 'div'>({
             className={classes}
         >
             {children}
+            {/*
+              * Настоящие кнопки-стрелки для движков без ::scroll-button().
+              * position: fixed (в CSS) выносит их из потока — на размер прокрутки
+              * не влияют. Видны только там, где нет нативных (управляет needArrows)
+              * и есть anchor positioning (управляет @supports в CSS).
+              */}
+            {needArrows && (
+                <>
+                    <button
+                        type="button"
+                        className={styles.arrow}
+                        data-axis={axis}
+                        data-scroll-arrow=""
+                        data-side="start"
+                        disabled={edges.start}
+                        aria-label={edges.startLabel}
+                        onClick={() => { if (nodeRef.current) page(nodeRef.current, axis, -1); }}
+                    />
+                    <button
+                        type="button"
+                        className={styles.arrow}
+                        data-axis={axis}
+                        data-scroll-arrow=""
+                        data-side="end"
+                        disabled={edges.end}
+                        aria-label={edges.endLabel}
+                        onClick={() => { if (nodeRef.current) page(nodeRef.current, axis, 1); }}
+                    />
+                </>
+            )}
         </Component>
     );
 }

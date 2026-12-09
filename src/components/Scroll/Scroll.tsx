@@ -206,7 +206,9 @@ function Scroll<T extends ElementType = 'div'>({
             aria-label={label === undefined ? given['aria-label'] : label}
             className={classes}
         >
-            {children}
+            <div>
+                {children}
+            </div>
             {/*
               * Настоящие кнопки-стрелки для движков без ::scroll-button().
               * position: fixed (в CSS) выносит их из потока — на размер прокрутки

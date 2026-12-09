@@ -2162,6 +2162,13 @@ declare function Range({ label, min, max, step, marks, snap, name, disabled, err
  */
 type ScrollAxis = 'inline' | 'block';
 /**
+ * Раскладка прямых детей: `row` — в ряд (flex-row), `column` — в колонку
+ * (flex-column). По умолчанию не задана — лента раскладку НЕ навязывает
+ * (блочный поток), её делаешь сам. Удобно для горизонтальной ленты (`row`),
+ * чтобы не писать display:flex руками. Зазор между детьми — свой `gap` в style.
+ */
+type ScrollDirection = 'row' | 'column';
+/**
  * Как лента останавливается.
  *
  * `smooth` — свободно, где отпустили; `fixed` — прицепляясь к началу
@@ -2182,6 +2189,12 @@ interface ScrollOwnProps {
     as?: ElementType;
     /** По какой оси. По умолчанию вдоль строки. */
     axis?: ScrollAxis;
+    /**
+     * Раскладка детей flex-ом: `row` (в ряд) или `column` (в колонку).
+     * Не задано — лента раскладку не навязывает. Обычно `row` идёт с
+     * `axis="inline"`, `column` — с `axis="block"`.
+     */
+    direction?: ScrollDirection;
     /** Свободно или с привязкой к элементам. По умолчанию свободно. */
     mode?: ScrollMode;
     /**
@@ -2283,7 +2296,7 @@ type ScrollArrows = {
  */
 type ScrollProps<T extends ElementType = 'div'> = ScrollOwnProps & ScrollArrows & Omit<ComponentPropsWithRef<T>, keyof ScrollOwnProps | 'arrows' | 'startLabel' | 'endLabel'>;
 
-declare function Scroll<T extends ElementType = 'div'>({ as, axis, mode, label, trap, fade, arrows, startLabel, endLabel, bleed, bar, className, children, ref, ...props }: ScrollProps<T>): react_jsx_runtime.JSX.Element;
+declare function Scroll<T extends ElementType = 'div'>({ as, axis, direction, mode, label, trap, fade, arrows, startLabel, endLabel, bleed, bar, className, children, ref, ...props }: ScrollProps<T>): react_jsx_runtime.JSX.Element;
 
 /**
  * Сколько значений можно выбрать.
@@ -3290,7 +3303,7 @@ interface TabsState {
 declare function useTabs(who: string): TabsState;
 
 export { Accordion, Alert, Breadcrumbs, Button, ButtonGroup, Checkbox, Container, Dialog, Drawer, Dropdown, Fieldset, Flow, Form, Input, Item, JsonViewer, Pagination, Popover, Progress, Radio, Range, Scroll, Select, Steps, Switch, Tabs, Textarea, Toast, Tooltip, Typography, Wrapper, useFlow, useTabs };
-export type { AccordionContentProps, AccordionHeaderProps, AccordionProps, AccordionTitleTag, AlertProps, AlertVariant, BreadcrumbsLabels, BreadcrumbsProps, ButtonCommand, ButtonGroupItemProps, ButtonGroupProps, ButtonGroupVariant, ButtonProps, ButtonSize, ButtonTag, ButtonVariant, CheckboxProps, ContainerProps, ContainerSize, Crumb, DialogClosedBy, DialogProps, DrawerDrag, DrawerLabels, DrawerProps, DrawerSide, DrawerSnap, DrawerVariant, DropdownAction, DropdownItem, DropdownLink, DropdownProps, DropdownTriggerElement, DropdownTriggerProps, FieldsetOrientation, FieldsetProps, FlowProps, FlowResult, FlowState, FlowStep, FlowTools, FormErrors, FormProps, FormState, FormTools, FormValue, FormValues, InputProps, JsonValue, JsonViewerLabels, JsonViewerProps, PaginationLabels, PaginationProps, PlateProps, PopoverPlacement, PopoverProps, ProgressProps, ProgressVariant, RadioProps, RangeMark, RangePairProps, RangeProps, RangeSingleProps, ScrollArrows, ScrollAxis, ScrollMode, ScrollProps, SelectAccessor, SelectMultiProps, SelectProps, SelectSingleProps, SelectVariant, Step, StepState, StepsLabels, StepsOrientation, StepsProps, SwitchProps, TabsButtonProps, TabsButtonsProps, TabsContentProps, TabsMotion, TabsOrientation, TabsProps, TabsVariant, TextareaProps, ToastHandle, ToastOptions, ToastPosition, ToastProps, TooltipMode, TooltipPlacement, TooltipProps, TypographyExtraVariant, TypographyProps, TypographyTag, TypographyTagVariant, TypographyVariant, WrapperProps, WrapperVariant };
+export type { AccordionContentProps, AccordionHeaderProps, AccordionProps, AccordionTitleTag, AlertProps, AlertVariant, BreadcrumbsLabels, BreadcrumbsProps, ButtonCommand, ButtonGroupItemProps, ButtonGroupProps, ButtonGroupVariant, ButtonProps, ButtonSize, ButtonTag, ButtonVariant, CheckboxProps, ContainerProps, ContainerSize, Crumb, DialogClosedBy, DialogProps, DrawerDrag, DrawerLabels, DrawerProps, DrawerSide, DrawerSnap, DrawerVariant, DropdownAction, DropdownItem, DropdownLink, DropdownProps, DropdownTriggerElement, DropdownTriggerProps, FieldsetOrientation, FieldsetProps, FlowProps, FlowResult, FlowState, FlowStep, FlowTools, FormErrors, FormProps, FormState, FormTools, FormValue, FormValues, InputProps, JsonValue, JsonViewerLabels, JsonViewerProps, PaginationLabels, PaginationProps, PlateProps, PopoverPlacement, PopoverProps, ProgressProps, ProgressVariant, RadioProps, RangeMark, RangePairProps, RangeProps, RangeSingleProps, ScrollArrows, ScrollAxis, ScrollDirection, ScrollMode, ScrollProps, SelectAccessor, SelectMultiProps, SelectProps, SelectSingleProps, SelectVariant, Step, StepState, StepsLabels, StepsOrientation, StepsProps, SwitchProps, TabsButtonProps, TabsButtonsProps, TabsContentProps, TabsMotion, TabsOrientation, TabsProps, TabsVariant, TextareaProps, ToastHandle, ToastOptions, ToastPosition, ToastProps, TooltipMode, TooltipPlacement, TooltipProps, TypographyExtraVariant, TypographyProps, TypographyTag, TypographyTagVariant, TypographyVariant, WrapperProps, WrapperVariant };
 /**
  * Invoker Commands API — декларативные триггеры.
  *

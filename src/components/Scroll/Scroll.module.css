@@ -147,7 +147,13 @@
 /*  махом — ради этого привязку и включают.                                   */
 /* -------------------------------------------------------------------------- */
 
-.scroll[data-mode="fixed"] > * {
+/*
+ * Привязка цепляется на прицепляемые элементы. Обычно это прямые дети ленты,
+ * а в режиме overflow дети лежат во внутреннем <div>-треке — тогда на один
+ * уровень глубже.
+ */
+.scroll[data-mode="fixed"]:not([data-overflow]) > *,
+.scroll[data-mode="fixed"][data-overflow] > div > * {
     scroll-snap-align: start;
     scroll-snap-stop: always;
 }
@@ -190,16 +196,103 @@
 /*  при отрисовке, либо автор передаёт значение сам.                          */
 /* -------------------------------------------------------------------------- */
 
-.scroll[data-bleed][data-axis="inline"] {
+/*
+ * :not([data-overflow]) — явная граница с режимом overflow: он перекраивает
+ * те же margin/padding своей машинерией, и вместе правила бы дрались. Компонент
+ * до CSS не даёт им совпасть (overflow гасит bleed), но держим развод и здесь —
+ * чтобы селектор сам говорил, что режимы исключают друг друга.
+ */
+.scroll[data-bleed]:not([data-overflow])[data-axis="inline"] {
     margin-inline: calc(var(--scroll-edge) * -1);
     padding-inline: var(--scroll-edge);
     scroll-padding-inline: var(--scroll-edge);
 }
 
-.scroll[data-bleed][data-axis="block"] {
+.scroll[data-bleed]:not([data-overflow])[data-axis="block"] {
     margin-block: calc(var(--scroll-edge) * -1);
     padding-block: var(--scroll-edge);
     scroll-padding-block: var(--scroll-edge);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Контент виден за блоком (overflow)                                         */
+/*                                                                            */
+/*  Браузер жёстко режет прокручиваемый элемент по его padding-box, поэтому    */
+/*  «блок 300px со скроллбаром, но контент виден на 700px» строится так: клип  */
+/*  ленты уезжает наружу за блок на --scroll-overflow по всем сторонам         */
+/*  (padding + box-sizing: content-box), а отрицательный margin возвращает     */
+/*  место в потоке — футпринт блока остаётся прежним. Итог: лента едет во всю  */
+/*  ширину внешнего контейнера, срезаясь только его overflow: hidden.          */
+/*                                                                            */
+/*  Нативный скроллбар при этом оказывается за внешним клипом и не виден сам   */
+/*  собой — ленту ведут fade/стрелки, полосу прячут bar={false}.              */
+/*                                                                            */
+/*  Раскладку детей держит трек (direction): строка style-флексом тут не       */
+/*  годится — на самой ленте flex ломает расширение (трек становится flex-     */
+/*  элементом и схлопывается, прокручивать нечего, замерено).                  */
+/* -------------------------------------------------------------------------- */
+
+.scroll[data-overflow] {
+    /* Насколько клип уходит за блок с каждой стороны: запас плюс сам overflow.
+       Фолбэки обязательны: без них пустой --scroll-overflow (режим включён без
+       величины) делает весь calc невалидным, и расширение не применяется. */
+    --scroll-reach: calc(var(--scroll-inset, 0.375rem) + var(--scroll-overflow, 0rem));
+
+    /* content-box обязателен: padding должен расширять коробку наружу, а не
+       съедать ширину блока (при border-box у блока в 300px padding в 200px
+       уводил content-box в минус — замерено). */
+    box-sizing: content-box;
+    margin: calc(var(--scroll-reach) * -1);
+    padding: var(--scroll-reach);
+}
+
+/* Трек заполняет расширенный клип: отрицательный margin гасит padding ленты,
+   так что дети встают от края внешнего контейнера, а не от края блока. */
+.scroll[data-overflow] > div {
+    display: flex;
+    flex-direction: inherit;
+    gap: inherit;
+}
+
+/*
+ * Гасить padding трек должен ТОЛЬКО по оси прокрутки: там дети обязаны начаться
+ * у края внешнего контейнера. По поперечной оси margin не трогаем — иначе
+ * отрицательное поле схлопывает высоту ленты (у горизонтальной — до нуля,
+ * замерено). Поперечный запас даёт сам расширенный клип: контент может
+ * вылезти за блок (hover-увеличение), не меняя раскладку.
+ */
+.scroll[data-overflow][data-axis="inline"] > div {
+    margin-inline: calc(var(--scroll-overflow) * -1);
+}
+
+.scroll[data-overflow][data-axis="block"] > div {
+    margin-block: calc(var(--scroll-overflow) * -1);
+}
+
+/* direction вешает на ленту display:flex — в этом режиме он не нужен (flex
+   ломает расширение), но flex-direction остаётся и его наследует трек. */
+.scroll[data-overflow][data-direction] {
+    display: block;
+}
+
+/* Стрелки якорятся к ленте, а её коробка теперь шире блока на --scroll-reach.
+   Возвращаем кнопки к краю блока тем же отступом. */
+@supports selector(::scroll-button(*)) {
+    .scroll[data-overflow][data-axis="inline"]::scroll-button(inline-start) {
+        margin-inline-start: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow][data-axis="inline"]::scroll-button(inline-end) {
+        margin-inline-end: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow][data-axis="block"]::scroll-button(block-start) {
+        margin-block-start: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow][data-axis="block"]::scroll-button(block-end) {
+        margin-block-end: var(--scroll-reach);
+    }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -449,6 +542,24 @@
 
     .arrow[data-axis="block"][data-side="end"] {
         align-self: end;
+    }
+
+    /* В режиме overflow коробка ленты шире блока на --scroll-reach — возвращаем
+       fallback-стрелки к краю блока тем же отступом, что и нативные. */
+    .scroll[data-overflow] > .arrow[data-axis="inline"][data-side="start"] {
+        margin-inline-start: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow] > .arrow[data-axis="inline"][data-side="end"] {
+        margin-inline-end: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow] > .arrow[data-axis="block"][data-side="start"] {
+        margin-block-start: var(--scroll-reach);
+    }
+
+    .scroll[data-overflow] > .arrow[data-axis="block"][data-side="end"] {
+        margin-block-end: var(--scroll-reach);
     }
 
     .arrow[data-axis="inline"][data-side="start"]::before {

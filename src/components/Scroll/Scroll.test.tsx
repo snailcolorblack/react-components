@@ -275,3 +275,70 @@ describe('Scroll: растушёвка, стрелки и выход за отс
         expect(results.violations).toEqual([]);
     });
 });
+
+describe('Scroll: контент за блоком (overflow)', () => {
+    /*
+     * Само расширение клипа — это движок (padding/box-sizing/отрицательный
+     * margin и клип ближайшего предка), в jsdom его нет. Здесь проверяется
+     * то, чем управляет компонент: атрибут, по которому работает CSS, трек
+     * вокруг детей (он нужен только этому режиму) и переменная с величиной.
+     *
+     * Замерено в Chromium 141: блок 300px по центру контейнера в 700px, а лента
+     * едет во всю ширину контейнера (track шире блока, scrollWidth > clientWidth),
+     * срезаясь только его overflow: hidden; нативный скроллбар уходит за внешний
+     * клип, стрелки встают у краёв блока.
+     */
+
+    it('по умолчанию режима нет, дети — прямые', () => {
+        const {container} = render(<Scroll label="Лента">{cards()}</Scroll>);
+        const node = container.firstElementChild as HTMLElement;
+
+        expect(node).not.toHaveAttribute('data-overflow');
+        expect(node.children).toHaveLength(3);
+    });
+
+    it('overflow объявляется атрибутом и оборачивает детей в трек', () => {
+        const {container} = render(<Scroll overflow direction="row" label="Лента">{cards()}</Scroll>);
+        const node = container.firstElementChild as HTMLElement;
+
+        expect(node).toHaveAttribute('data-overflow');
+        expect(node.children).toHaveLength(1);
+        expect(node.firstElementChild!.children).toHaveLength(3);
+    });
+
+    it('величина строкой уходит в CSS-переменную', () => {
+        const {container} = render(<Scroll overflow="200px" direction="row" label="Лента">{cards()}</Scroll>);
+        const node = container.firstElementChild as HTMLElement;
+
+        expect(node.style.getPropertyValue('--scroll-overflow')).toBe('200px');
+    });
+
+    it('булев overflow включает режим, но переменную не ставит — величину берёт токен', () => {
+        const {container} = render(<Scroll overflow direction="row" label="Лента">{cards()}</Scroll>);
+        const node = container.firstElementChild as HTMLElement;
+
+        expect(node).toHaveAttribute('data-overflow');
+        expect(node.style.getPropertyValue('--scroll-overflow')).toBe('');
+    });
+
+    it('без фокусируемых внутри трека лента всё равно сама становится остановкой', () => {
+        render(<Scroll overflow direction="row" label="Галерея">{cards()}</Scroll>);
+        const node = screen.getByRole('group', {name: 'Галерея'});
+
+        expect(node).toHaveAttribute('tabindex', '0');
+    });
+
+    it('главнее bleed: вместе оставляет только overflow, отступ bleed не ставит', () => {
+        const {container} = render(
+            <div style={{padding: '32px'}}>
+                <Scroll overflow="200px" bleed direction="row" label="Лента">{cards()}</Scroll>
+            </div>,
+        );
+        const node = container.querySelector('[data-axis]') as HTMLElement;
+
+        expect(node).toHaveAttribute('data-overflow');
+        expect(node).not.toHaveAttribute('data-bleed');
+        expect(node.style.getPropertyValue('--scroll-bleed')).toBe('');
+        expect(node.style.getPropertyValue('--scroll-overflow')).toBe('200px');
+    });
+});

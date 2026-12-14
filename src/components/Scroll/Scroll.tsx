@@ -54,6 +54,7 @@ function Scroll<T extends ElementType = 'div'>({
                                                    startLabel,
                                                    endLabel,
                                                    bleed = false,
+                                                   overflow = false,
                                                    bar = true,
                                                    className = '',
                                                    children,
@@ -140,11 +141,21 @@ function Scroll<T extends ElementType = 'div'>({
      * он считал бы на каждое изменение ширины, а отступ меняется редко.
      * Там, где он всё же меняется по медиавыражению, значение передают
      * строкой, и тогда замера не происходит вовсе.
+     *
+     * bleed и overflow — взаимоисключающие режимы выхода за коробку: оба
+     * перекраивают margin/padding ленты, и вместе дали бы кашу из двух
+     * наборов правил. overflow главнее — при нём bleed гасится, а оставшуюся
+     * от прежнего рендера переменную снимаем.
      */
     useLayoutEffect(() => {
         const node = nodeRef.current;
 
-        if (node === null || bleed === false) return;
+        if (node === null) return;
+        if (bleed === false || overflow !== false) {
+            node.style.removeProperty('--scroll-bleed');
+
+            return;
+        }
         if (typeof bleed === 'string') {
             node.style.setProperty('--scroll-bleed', bleed);
 
@@ -169,7 +180,19 @@ function Scroll<T extends ElementType = 'div'>({
             : style.direction === 'rtl' ? style.paddingRight : style.paddingLeft;
 
         node.style.setProperty('--scroll-bleed', padding);
-    }, [axis, bleed, children]);
+    }, [axis, bleed, overflow, children]);
+
+    /*
+     * Режим overflow со строковой величиной: пишем её переменной, как у bleed.
+     * Булев true режим просто включает, а величину берёт из --scroll-overflow.
+     */
+    useLayoutEffect(() => {
+        const node = nodeRef.current;
+
+        if (node === null) return;
+        if (typeof overflow === 'string') node.style.setProperty('--scroll-overflow', overflow);
+        else node.style.removeProperty('--scroll-overflow');
+    }, [overflow]);
 
     /*
      * Имена стрелок — в CSS-переменные: их читает и ::scroll-button()
@@ -199,16 +222,22 @@ function Scroll<T extends ElementType = 'div'>({
             data-trap={trap || undefined}
             data-fade={fade || undefined}
             data-arrows={arrows || undefined}
-            data-bleed={bleed === false ? undefined : ''}
+            data-bleed={bleed === false || overflow !== false ? undefined : ''}
+            data-overflow={overflow === false ? undefined : ''}
             data-bar={bar ? undefined : 'none'}
             tabIndex={standalone ? (given.tabIndex ?? 0) : given.tabIndex}
             role={standalone && ROLELESS.has(tag) ? (given.role ?? 'group') : given.role}
             aria-label={label === undefined ? given['aria-label'] : label}
             className={classes}
         >
-            <div>
-                {children}
-            </div>
+            {/*
+              * Трек нужен только режиму overflow: там дети лежат во flex-боксе,
+              * который уезжает за блок отрицательным margin. В остальных режимах
+              * обёртки нет намеренно — иначе у as="ul" между списком и его <li>
+              * встаёт <div> (невалидная разметка, роль списка теряется — поймано
+              * тестом), а строка style-флекса на ленте не доходит до детей.
+              */}
+            {overflow === false ? children : <div>{children}</div>}
             {/*
               * Настоящие кнопки-стрелки для движков без ::scroll-button().
               * position: fixed (в CSS) выносит их из потока — на размер прокрутки

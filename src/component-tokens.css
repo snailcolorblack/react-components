@@ -230,6 +230,9 @@
            proximity (защёлкивает только рядом, между — свободная прокрутка). */
         --scroll-snap: mandatory;
         --scroll-inset: 0.375rem;
+        /* На сколько клип уходит наружу за блок в режиме overflow: контент виден
+           за пределами блока, но не дальше ближайшего предка с overflow:hidden. */
+        --scroll-overflow: 0rem;
         --scroll-thumb: var(--contrast-alpha-20);
         --scroll-ring: var(--accent-color-soft);
         --scroll-fade: 2.5rem;

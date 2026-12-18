@@ -46,7 +46,7 @@ function Alert({
             className={classes}
         >
             {icon !== undefined && <span className={styles.icon} aria-hidden="true">{icon}</span>}
-            {label !== undefined && <span className={styles.word}>{label} </span>}
+            {label !== undefined && <span className={styles.word}>{label}</span>}
             {children}
         </div>
     );

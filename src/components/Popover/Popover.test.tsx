@@ -1,7 +1,7 @@
 import {createRef, useEffect} from 'react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import {render, screen} from '@testing-library/react';
+import {render, screen, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {Button} from '../Button/Button';
 import {Popover} from './Popover';
@@ -312,5 +312,48 @@ describe('Popover: имя и роль', () => {
     it('своя роль сильнее', () => {
         render(<Popover id="p3" role="listbox" label="Валюты">Содержимое</Popover>);
         expect(screen.getByRole('listbox', {hidden: true})).toHaveAttribute('aria-label', 'Валюты');
+    });
+});
+
+describe('Popover: ленивый монтаж', () => {
+    /* getAnimations в jsdom нет — useLinger режима open видит пустой список
+       анимаций и снимает детей сразу после закрытия (через кадр). */
+    it('eager (по умолчанию) — дети в разметке до открытия', () => {
+        render(<Popover id="p" label="Окно">Контент</Popover>);
+        expect(screen.getByText('Контент')).toBeInTheDocument();
+    });
+
+    it('lazy — детей нет до первого открытия, после закрытия остаются', async () => {
+        render(
+            <>
+                <Button popoverTarget="p">Открыть</Button>
+                <Popover id="p" mount="lazy" label="Окно">Контент</Popover>
+            </>,
+        );
+
+        expect(screen.queryByText('Контент')).toBeNull();
+
+        await userEvent.click(screen.getByRole('button', {name: 'Открыть'}));
+        expect(screen.getByText('Контент')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', {name: 'Открыть'}));
+        expect(screen.getByText('Контент')).toBeInTheDocument();
+    });
+
+    it('open — детей нет до открытия и нет после закрытия', async () => {
+        render(
+            <>
+                <Button popoverTarget="p">Открыть</Button>
+                <Popover id="p" mount="open" label="Окно">Контент</Popover>
+            </>,
+        );
+
+        expect(screen.queryByText('Контент')).toBeNull();
+
+        await userEvent.click(screen.getByRole('button', {name: 'Открыть'}));
+        expect(screen.getByText('Контент')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', {name: 'Открыть'}));
+        await waitFor(() => expect(screen.queryByText('Контент')).toBeNull());
     });
 });

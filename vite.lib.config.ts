@@ -51,8 +51,9 @@ export default defineConfig({
     cssTarget: browsers,
     // public/ — демо-материал Storybook, в пакет не идёт.
     copyPublicDir: false,
-    // Один бандл стилей styles.css: CSS-модули хешируются на сборке,
-    // JS на них ссылается, отдельных css-чанков на компонент нет.
+    // Один бандл стилизации style.css: CSS-модули хешируются на сборке,
+    // JS на них ссылается, отдельных css-чанков на компонент нет. Переменные
+    // (token.css) и объединённый styles.css дособерёт scripts/split-css.mjs.
     cssCodeSplit: false,
     lib: {
       entry: path.resolve(import.meta.dirname, 'src/index.ts'),
@@ -64,7 +65,7 @@ export default defineConfig({
       external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client'],
       output: {
         assetFileNames: assetInfo =>
-          assetInfo.names?.some(name => name.endsWith('.css')) ? 'styles.css' : '[name][extname]',
+          assetInfo.names?.some(name => name.endsWith('.css')) ? 'style.css' : '[name][extname]',
       },
     },
   },

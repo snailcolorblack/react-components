@@ -83,6 +83,15 @@ function Toast({
                }: ToastProps) {
 
     const [items, setItems] = useState<Item[]>([]);
+    /*
+     * Область живёт в DOM вне дерева React и создаётся эффектом, а не во
+     * время рендера: append в body, запись в REGIONS и showPopover() — это
+     * побочные действия, а рендер обязан быть чистым (иначе отброшенный
+     * в Concurrent кадр оставил бы за собой узел мимо коммита). До первого
+     * эффекта контейнера нет и портал не рисуется — но рисовать и нечего:
+     * очередь пуста, сообщения приходят уже после монтирования.
+     */
+    const [container, setContainer] = useState<HTMLElement | null>(null);
     const nextId = useRef(0);
     const exits = useRef(new Set<ReturnType<typeof setTimeout>>());
 
@@ -126,8 +135,24 @@ function Toast({
         return () => timers.forEach(clearTimeout);
     }, []);
 
+    /*
+     * Область создаётся (или переиспользуется) и поднимается в верхний слой
+     * здесь, а не в рендере. Повторный вызов на смену label/position только
+     * обновляет имя у уже существующего узла — REGIONS кеширует его по углу.
+     */
+    useEffect(() => {
+        const element = region(position, label);
 
-    return createPortal(
+        /* Единственная setState в эффекте здесь обязательна: область живёт
+           в DOM вне дерева React, и портал не может отрисоваться в неё раньше,
+           чем React про неё узнает. Один лишний первый рендер (пустого портала)
+           дешевле, чем побочный эффект в фазе рендера, которым это было. */
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setContainer(element);
+        raise(element);
+    }, [position, label]);
+
+    return container && createPortal(
         items.map(item => (
             <Plate
                 key={item.id}
@@ -138,7 +163,7 @@ function Toast({
                 onDismiss={() => dismiss(item.id)}
             />
         )),
-        region(position, label),
+        container,
     );
 
 }

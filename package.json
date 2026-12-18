@@ -18,12 +18,14 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./token.css": "./dist/token.css",
+    "./style.css": "./dist/style.css",
     "./theme.css": "./dist/theme.css"
   },
   "scripts": {
     "dev": "vite",
     "prepare": "npm run build",
-    "build": "vite build --config vite.lib.config.ts && node scripts/fix-dts-ext.mjs && rollup -c rollup.dts.config.mjs && mv dist/index.bundled.d.ts dist/index.d.ts && cat src/types/invoker.d.ts >> dist/index.d.ts && rm -rf dist/components dist/types && cp src/theme.css dist/theme.css",
+    "build": "vite build --config vite.lib.config.ts && node scripts/split-css.mjs && node scripts/fix-dts-ext.mjs && rollup -c rollup.dts.config.mjs && mv dist/index.bundled.d.ts dist/index.d.ts && cat src/types/invoker.d.ts >> dist/index.d.ts && rm -rf dist/components dist/types && cp src/theme.css dist/theme.css",
     "build:demo": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

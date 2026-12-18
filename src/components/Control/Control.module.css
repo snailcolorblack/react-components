@@ -1,318 +1,320 @@
-/* -------------------------------------------------------------------------- */
-/*  Переключатели: общие стили Radio и Checkbox                               */
-/*                                                                            */
-/*  Один файл на два компонента. Различий три: форма индикатора, рисунок       */
-/*  внутри него и промежуточное состояние — оно есть только у флажка,          */
-/*  из-за него же порознь выписаны правила наведения. Всё остальное,           */
-/*  включая фокус, чип и высокий контраст, у них общее.                        */
-/*                                                                            */
-/*  Стилизуется сам <input>, а не подставной <span>: с appearance: none        */
-/*  ему можно задать рамку, фон и ::before, и при этом он остаётся настоящим   */
-/*  полем — с фокусом, клавиатурой, участием в форме и в дереве доступности.   */
-/* -------------------------------------------------------------------------- */
+@layer components {
+    /* -------------------------------------------------------------------------- */
+    /*  Переключатели: общие стили Radio и Checkbox                               */
+    /*                                                                            */
+    /*  Один файл на два компонента. Различий три: форма индикатора, рисунок       */
+    /*  внутри него и промежуточное состояние — оно есть только у флажка,          */
+    /*  из-за него же порознь выписаны правила наведения. Всё остальное,           */
+    /*  включая фокус, чип и высокий контраст, у них общее.                        */
+    /*                                                                            */
+    /*  Стилизуется сам <input>, а не подставной <span>: с appearance: none        */
+    /*  ему можно задать рамку, фон и ::before, и при этом он остаётся настоящим   */
+    /*  полем — с фокусом, клавиатурой, участием в форме и в дереве доступности.   */
+    /* -------------------------------------------------------------------------- */
 
-/* -------------------------------------------------------------------------- */
-/*  Обёртка: переключатель плюс сообщение                                     */
-/*                                                                            */
-/*  Сообщение лежит СНАРУЖИ <label>, а не в нём. Содержимое label целиком     */
-/*  идёт в имя поля — с текстом ошибки внутри именем флажка стало бы          */
-/*  «Согласен с условиями Отметьте это поле». Ровно тот же урок, что          */
-/*  и у Field.                                                                */
-/*                                                                            */
-/*  inline-grid, а не grid: переключатель — строчный элемент, и обёртка       */
-/*  не должна растягиваться на всю строку там, где раньше стоял label.        */
-/* -------------------------------------------------------------------------- */
+    /* -------------------------------------------------------------------------- */
+    /*  Обёртка: переключатель плюс сообщение                                     */
+    /*                                                                            */
+    /*  Сообщение лежит СНАРУЖИ <label>, а не в нём. Содержимое label целиком     */
+    /*  идёт в имя поля — с текстом ошибки внутри именем флажка стало бы          */
+    /*  «Согласен с условиями Отметьте это поле». Ровно тот же урок, что          */
+    /*  и у Field.                                                                */
+    /*                                                                            */
+    /*  inline-grid, а не grid: переключатель — строчный элемент, и обёртка       */
+    /*  не должна растягиваться на всю строку там, где раньше стоял label.        */
+    /* -------------------------------------------------------------------------- */
 
-.group {
-    display: inline-grid;
-    gap: var(--base-gap);
-    justify-items: start;
-}
+    .group {
+        display: inline-grid;
+        gap: var(--base-gap);
+        justify-items: start;
+    }
 
-/*
- * Пустое сообщение убрано из сетки целиком: иначе к переключателю
- * прибавлялся бы зазор ни за что. display: none выкидывает и элемент,
- * и его gap.
- */
-.message {
-    font-size: var(--font-size-12, 0.75rem);
-    line-height: 1.3;
-    color: var(--danger-color-soft);
-}
-
-.message:empty {
-    display: none;
-}
-
-.control {
     /*
-     * Знобики со своими дефолтами объявлены на :root в component-tokens.css
-     * (@layer components). Перебить можно из :root, .класса или style:
-     *   <Checkbox style={{'--control-accent': 'var(--purple-color-200)'}}/>
-     *
-     * Акцент идёт парой с цветом рисунка на нём: галочка лежит поверх
-     * заливки, и порознь их менять нельзя.
+     * Пустое сообщение убрано из сетки целиком: иначе к переключателю
+     * прибавлялся бы зазор ни за что. display: none выкидывает и элемент,
+     * и его gap.
      */
-
-
-    display: inline-flex;
-    align-items: center;
-    gap: var(--control-gap);
-    cursor: pointer;
-
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Индикатор                                                                 */
-/* -------------------------------------------------------------------------- */
-
-.input {
-    appearance: none;
-    margin: 0;
-    /* Не сжимается: длинная подпись иначе съедает квадрат до полоски. */
-    flex: none;
-    inline-size: var(--control-size);
-    block-size: var(--control-size);
-    border: var(--border-width, 0.0625rem) solid var(--control-border);
-    background-color: var(--control-background);
-    cursor: inherit;
-
-    display: grid;
-    place-content: center;
-
-    transition:
-            background-color var(--control-duration) var(--ease-in-out),
-            border-color var(--control-duration) var(--ease-in-out);
-}
-
-/*
- * Рисунок внутри: галочка, точка или чёрточка. Он всегда на месте и только
- * меняет масштаб — так появление можно анимировать, а размеры не скачут.
- */
-.input::before {
-    content: '';
-    inline-size: calc(var(--control-size) * 0.6);
-    block-size: calc(var(--control-size) * 0.6);
-    background-color: var(--control-accent-contrast);
-    scale: 0;
-    transition: scale var(--control-duration) var(--ease-out);
-}
-
-/*
- * :indeterminate здесь ограничен флажком, и это не придирка: по спецификации
- * он матчит ещё и любой переключатель из группы, где не выбрано ничего.
- * Замерено — без .checkbox перед ним пустая радиогруппа выглядела так, будто
- * выбраны сразу все её варианты.
- */
-.input:checked,
-.checkbox .input:indeterminate {
-    --control-background: var(--control-accent);
-    --control-border: var(--control-accent);
-}
-
-.input:checked::before,
-.checkbox .input:indeterminate::before {
-    scale: 1;
-}
-
-.input:focus-visible {
-    outline: var(--ring-width, 0.125rem) solid var(--control-ring);
-    outline-offset: var(--ring-offset, 0.125rem);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Формы                                                                     */
-/*                                                                            */
-/*  Единственное, чем Radio и Checkbox отличаются внешне.                     */
-/* -------------------------------------------------------------------------- */
-
-/* Переключатель — круг с точкой. */
-.radio .input,
-.radio .input::before {
-    border-radius: 50%;
-}
-
-/* Флажок — квадрат с галочкой. Галочка нарисована обрезкой квадрата:
-   так она масштабируется вместе с --control-size и не зависит от шрифта. */
-.checkbox .input {
-    border-radius: calc(var(--control-radius) / 1.5);
-}
-
-.checkbox .input::before {
-    clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-
-/* Промежуточное состояние — чёрточка, а не галочка. */
-.checkbox .input:indeterminate::before {
-    clip-path: none;
-    block-size: 0.125rem;
-    border-radius: 0.0625rem;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Подпись                                                                   */
-/* -------------------------------------------------------------------------- */
-
-.label {
-    /* Подпись может быть разметкой: картинка, цена, вторая строка. */
-    display: flex;
-    flex-direction: column;
-    gap: var(--base-gap);
-    /* Длинный вариант переносится, а не растягивает строку. */
-    min-inline-size: 0;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Вариант CHIP                                                              */
-/*                                                                            */
-/*  Индикатор убран из вида, подсвечивается вся область. Убран именно из      */
-/*  вида: не display: none и не visibility: hidden — они выбросили бы поле    */
-/*  из фокуса и из дерева доступности, и переключатель перестал бы            */
-/*  существовать для клавиатуры и скринридера.                                */
-/* -------------------------------------------------------------------------- */
-
-.chip {
-    position: relative;
-    padding: calc(var(--base-gap) * 2) var(--base-size);
-    border: var(--border-width, 0.0625rem) solid var(--control-border);
-    border-radius: var(--control-radius);
-
-    transition:
-            background-color var(--control-duration) var(--ease-in-out),
-            border-color var(--control-duration) var(--ease-in-out);
-}
-
-.chip .input {
-    position: absolute;
-    inline-size: 0.0625rem;
-    block-size: 0.0625rem;
-    border: 0;
-    opacity: 0;
-    /* Клик по чипу должен попасть в label, а не в невидимое поле под ним. */
-    pointer-events: none;
-}
-
-/*
- * Состояние передаётся двумя каналами сразу — заливкой и рамкой.
- * Одного цвета текста здесь нет намеренно: по WCAG 1.4.1 цвет не может
- * быть единственным способом что-то сообщить.
- */
-.chip:has(.input:checked) {
-    --control-border: var(--control-accent);
-
-    background-color: color-mix(in oklab, var(--control-accent) 22%, transparent);
-}
-
-/* Фокус рисуется на чипе: сам input невидим, и его контур показать негде. */
-.chip:has(.input:focus-visible) {
-    outline: var(--ring-width, 0.125rem) solid var(--control-ring);
-    outline-offset: var(--ring-offset, 0.125rem);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Наведение и недоступность                                                 */
-/* -------------------------------------------------------------------------- */
-
-/*
- * Наведение подсвечивает только невыбранное. Иначе оно перебивало бы
- * акцентную рамку выбранного — правила идут ниже по файлу и выигрывают
- * при равной специфичности, — и наведение на выбранный вариант выглядело
- * бы как снятие выбора. Замерено: без :not(:checked) рамка выбранного
- * чипа под курсором становится серой.
- */
-@media (hover: hover) and (pointer: fine) {
-    /* Переключатель и флажок перечислены порознь по той же причине, что и выше:
-       у пустой радиогруппы :indeterminate истинен, и общий селектор оставил бы
-       её вовсе без отклика на наведение. */
-    .radio:has(.input:not(:disabled, :checked)):hover,
-    .checkbox:has(.input:not(:disabled, :checked, :indeterminate)):hover {
-        --control-border: var(--contrast-alpha-60);
+    .message {
+        font-size: var(--font-size-12, 0.75rem);
+        line-height: 1.3;
+        color: var(--danger-color-soft);
     }
 
-    .chip.radio:has(.input:not(:disabled, :checked)):hover,
-    .chip.checkbox:has(.input:not(:disabled, :checked, :indeterminate)):hover {
-        background-color: var(--contrast-alpha-10);
+    .message:empty {
+        display: none;
     }
 
-    .chip:has(.input:checked:not(:disabled)):hover {
-        background-color: color-mix(in oklab, var(--control-accent) 32%, transparent);
+    .control {
+        /*
+         * Знобики со своими дефолтами объявлены на :root в component-tokens.css
+         * (@layer components). Перебить можно из :root, .класса или style:
+         *   <Checkbox style={{'--control-accent': 'var(--purple-color-200)'}}/>
+         *
+         * Акцент идёт парой с цветом рисунка на нём: галочка лежит поверх
+         * заливки, и порознь их менять нельзя.
+         */
+
+
+        display: inline-flex;
+        align-items: center;
+        gap: var(--control-gap);
+        cursor: pointer;
+
+        -webkit-tap-highlight-color: transparent;
     }
-}
 
-.control:has(.input:disabled) {
-    cursor: not-allowed;
-    filter: grayscale(1);
-    opacity: 0.7;
-}
+    /* -------------------------------------------------------------------------- */
+    /*  Индикатор                                                                 */
+    /* -------------------------------------------------------------------------- */
 
-/* -------------------------------------------------------------------------- */
-/*  Высокий контраст                                                          */
-/*                                                                            */
-/*  Здесь система подменяет и фон, и рамку, поэтому подсветка чипа перестаёт  */
-/*  что-либо значить: выбранный и невыбранный выглядят одинаково. Индикатор   */
-/*  возвращается на место — он единственный, кто переживает этот режим.       */
-/* -------------------------------------------------------------------------- */
-
-@media (forced-colors: active) {
     .input {
-        border: 0.0625rem solid CanvasText;
+        appearance: none;
+        margin: 0;
+        /* Не сжимается: длинная подпись иначе съедает квадрат до полоски. */
+        flex: none;
+        inline-size: var(--control-size);
+        block-size: var(--control-size);
+        border: var(--border-width, 0.0625rem) solid var(--control-border);
+        background-color: var(--control-background);
+        cursor: inherit;
+
+        display: grid;
+        place-content: center;
+
+        transition:
+                background-color var(--control-duration) var(--ease-in-out),
+                border-color var(--control-duration) var(--ease-in-out);
     }
 
     /*
-     * :indeterminate ограничен флажком здесь по той же причине, что и выше,
-     * в обычной палитре: без .checkbox он матчит ещё и любой переключатель
-     * из группы, где не выбрано ничего, и пустая радиогруппа выглядела бы
-     * выбранной целиком. В этом блоке ограничение забыли — теперь оно есть.
+     * Рисунок внутри: галочка, точка или чёрточка. Он всегда на месте и только
+     * меняет масштаб — так появление можно анимировать, а размеры не скачут.
+     */
+    .input::before {
+        content: '';
+        inline-size: calc(var(--control-size) * 0.6);
+        block-size: calc(var(--control-size) * 0.6);
+        background-color: var(--control-accent-contrast);
+        scale: 0;
+        transition: scale var(--control-duration) var(--ease-out);
+    }
+
+    /*
+     * :indeterminate здесь ограничен флажком, и это не придирка: по спецификации
+     * он матчит ещё и любой переключатель из группы, где не выбрано ничего.
+     * Замерено — без .checkbox перед ним пустая радиогруппа выглядела так, будто
+     * выбраны сразу все её варианты.
      */
     .input:checked,
     .checkbox .input:indeterminate {
-        background-color: Highlight;
+        --control-background: var(--control-accent);
+        --control-border: var(--control-accent);
     }
 
-    .input::before {
-        background-color: HighlightText;
+    .input:checked::before,
+    .checkbox .input:indeterminate::before {
+        scale: 1;
+    }
+
+    .input:focus-visible {
+        outline: var(--ring-width, 0.125rem) solid var(--control-ring);
+        outline-offset: var(--ring-offset, 0.125rem);
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Формы                                                                     */
+    /*                                                                            */
+    /*  Единственное, чем Radio и Checkbox отличаются внешне.                     */
+    /* -------------------------------------------------------------------------- */
+
+    /* Переключатель — круг с точкой. */
+    .radio .input,
+    .radio .input::before {
+        border-radius: 50%;
+    }
+
+    /* Флажок — квадрат с галочкой. Галочка нарисована обрезкой квадрата:
+       так она масштабируется вместе с --control-size и не зависит от шрифта. */
+    .checkbox .input {
+        border-radius: calc(var(--control-radius) / 1.5);
+    }
+
+    .checkbox .input::before {
+        clip-path: polygon(14% 44%, 0 65%, 40% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    /* Промежуточное состояние — чёрточка, а не галочка. */
+    .checkbox .input:indeterminate::before {
+        clip-path: none;
+        block-size: 0.125rem;
+        border-radius: 0.0625rem;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Подпись                                                                   */
+    /* -------------------------------------------------------------------------- */
+
+    .label {
+        /* Подпись может быть разметкой: картинка, цена, вторая строка. */
+        display: flex;
+        flex-direction: column;
+        gap: var(--base-gap);
+        /* Длинный вариант переносится, а не растягивает строку. */
+        min-inline-size: 0;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Вариант CHIP                                                              */
+    /*                                                                            */
+    /*  Индикатор убран из вида, подсвечивается вся область. Убран именно из      */
+    /*  вида: не display: none и не visibility: hidden — они выбросили бы поле    */
+    /*  из фокуса и из дерева доступности, и переключатель перестал бы            */
+    /*  существовать для клавиатуры и скринридера.                                */
+    /* -------------------------------------------------------------------------- */
+
+    .chip {
+        position: relative;
+        padding: calc(var(--base-gap) * 2) var(--base-size);
+        border: var(--border-width, 0.0625rem) solid var(--control-border);
+        border-radius: var(--control-radius);
+
+        transition:
+                background-color var(--control-duration) var(--ease-in-out),
+                border-color var(--control-duration) var(--ease-in-out);
     }
 
     .chip .input {
-        position: static;
-        inline-size: var(--control-size);
-        block-size: var(--control-size);
-        border: 0.0625rem solid CanvasText;
-        opacity: 1;
-        pointer-events: auto;
+        position: absolute;
+        inline-size: 0.0625rem;
+        block-size: 0.0625rem;
+        border: 0;
+        opacity: 0;
+        /* Клик по чипу должен попасть в label, а не в невидимое поле под ним. */
+        pointer-events: none;
     }
 
-    .input:focus-visible,
+    /*
+     * Состояние передаётся двумя каналами сразу — заливкой и рамкой.
+     * Одного цвета текста здесь нет намеренно: по WCAG 1.4.1 цвет не может
+     * быть единственным способом что-то сообщить.
+     */
+    .chip:has(.input:checked) {
+        --control-border: var(--control-accent);
+
+        background-color: color-mix(in oklab, var(--control-accent) 22%, transparent);
+    }
+
+    /* Фокус рисуется на чипе: сам input невидим, и его контур показать негде. */
     .chip:has(.input:focus-visible) {
-        outline-color: Highlight;
+        outline: var(--ring-width, 0.125rem) solid var(--control-ring);
+        outline-offset: var(--ring-offset, 0.125rem);
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Reduced motion                                                            */
-/* -------------------------------------------------------------------------- */
+    /* -------------------------------------------------------------------------- */
+    /*  Наведение и недоступность                                                 */
+    /* -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-    .control,
-    .chip,
-    .input,
-    .input::before {
-        transition-duration: 0.01ms;
+    /*
+     * Наведение подсвечивает только невыбранное. Иначе оно перебивало бы
+     * акцентную рамку выбранного — правила идут ниже по файлу и выигрывают
+     * при равной специфичности, — и наведение на выбранный вариант выглядело
+     * бы как снятие выбора. Замерено: без :not(:checked) рамка выбранного
+     * чипа под курсором становится серой.
+     */
+    @media (hover: hover) and (pointer: fine) {
+        /* Переключатель и флажок перечислены порознь по той же причине, что и выше:
+           у пустой радиогруппы :indeterminate истинен, и общий селектор оставил бы
+           её вовсе без отклика на наведение. */
+        .radio:has(.input:not(:disabled, :checked)):hover,
+        .checkbox:has(.input:not(:disabled, :checked, :indeterminate)):hover {
+            --control-border: var(--contrast-alpha-60);
+        }
+
+        .chip.radio:has(.input:not(:disabled, :checked)):hover,
+        .chip.checkbox:has(.input:not(:disabled, :checked, :indeterminate)):hover {
+            background-color: var(--contrast-alpha-10);
+        }
+
+        .chip:has(.input:checked:not(:disabled)):hover {
+            background-color: color-mix(in oklab, var(--control-accent) 32%, transparent);
+        }
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Ошибка                                                                    */
-/*                                                                            */
-/*  Рамка индикатора краснеет по :user-invalid — то есть после того, как      */
-/*  человек закончил ввод, — и по атрибуту, который ставит компонент, когда   */
-/*  ошибка пришла снаружи или от проверки формы.                              */
-/* -------------------------------------------------------------------------- */
+    .control:has(.input:disabled) {
+        cursor: not-allowed;
+        filter: grayscale(1);
+        opacity: 0.7;
+    }
 
-.control:has(.input:user-invalid) .input,
-.group[data-invalid] .input {
-    --control-background: var(--danger-color-soft);
-    --control-border: var(--danger-color-soft);
-    --control-ring: var(--danger-color-soft);
+    /* -------------------------------------------------------------------------- */
+    /*  Высокий контраст                                                          */
+    /*                                                                            */
+    /*  Здесь система подменяет и фон, и рамку, поэтому подсветка чипа перестаёт  */
+    /*  что-либо значить: выбранный и невыбранный выглядят одинаково. Индикатор   */
+    /*  возвращается на место — он единственный, кто переживает этот режим.       */
+    /* -------------------------------------------------------------------------- */
+
+    @media (forced-colors: active) {
+        .input {
+            border: 0.0625rem solid CanvasText;
+        }
+
+        /*
+         * :indeterminate ограничен флажком здесь по той же причине, что и выше,
+         * в обычной палитре: без .checkbox он матчит ещё и любой переключатель
+         * из группы, где не выбрано ничего, и пустая радиогруппа выглядела бы
+         * выбранной целиком. В этом блоке ограничение забыли — теперь оно есть.
+         */
+        .input:checked,
+        .checkbox .input:indeterminate {
+            background-color: Highlight;
+        }
+
+        .input::before {
+            background-color: HighlightText;
+        }
+
+        .chip .input {
+            position: static;
+            inline-size: var(--control-size);
+            block-size: var(--control-size);
+            border: 0.0625rem solid CanvasText;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .input:focus-visible,
+        .chip:has(.input:focus-visible) {
+            outline-color: Highlight;
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Reduced motion                                                            */
+    /* -------------------------------------------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+        .control,
+        .chip,
+        .input,
+        .input::before {
+            transition-duration: 0.01ms;
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Ошибка                                                                    */
+    /*                                                                            */
+    /*  Рамка индикатора краснеет по :user-invalid — то есть после того, как      */
+    /*  человек закончил ввод, — и по атрибуту, который ставит компонент, когда   */
+    /*  ошибка пришла снаружи или от проверки формы.                              */
+    /* -------------------------------------------------------------------------- */
+
+    .control:has(.input:user-invalid) .input,
+    .group[data-invalid] .input {
+        --control-background: var(--danger-color-soft);
+        --control-border: var(--danger-color-soft);
+        --control-ring: var(--danger-color-soft);
+    }
 }

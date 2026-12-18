@@ -812,3 +812,31 @@ describe('Select: выключенные пункты не забирают фо
         expect(screen.getByRole('option', {name: 'Четвёртый'})).toHaveFocus();
     });
 });
+
+describe('Select: ленивый монтаж списка', () => {
+    /* Гейтится только наполнение: сам listbox (роль, прокрутка, связь
+       с кнопкой через aria-controls) остаётся в разметке в любом режиме. */
+    it('lazy — пунктов нет до открытия, listbox при этом на месте', async () => {
+        render(<Select label="Вид" items={STRINGS} mount="lazy"/>);
+
+        expect(screen.getByRole('listbox', {hidden: true})).toBeInTheDocument();
+        expect(screen.queryAllByRole('option', {hidden: true})).toHaveLength(0);
+
+        await openList();
+        expect(screen.getAllByRole('option')).toHaveLength(STRINGS.length);
+    });
+
+    it('lazy — фокус встаёт на пункт после открытия, хотя в handleToggle его ещё нет', async () => {
+        render(<Select label="Вид" items={DEPOSITS} itemLabel="visibleName" itemValue="value" defaultValue={2} mount="lazy"/>);
+
+        await openList();
+        /* Отложенный фокус на выбранном пункте — работа useLayoutEffect:
+           в момент toggle пункты ещё не смонтированы. */
+        expect(screen.getByRole('option', {name: 'Детский'})).toHaveFocus();
+    });
+
+    it('eager (по умолчанию) — пункты в разметке сразу', () => {
+        render(<Select label="Вид" items={STRINGS}/>);
+        expect(screen.getAllByRole('option', {hidden: true})).toHaveLength(STRINGS.length);
+    });
+});

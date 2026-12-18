@@ -49,7 +49,7 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import {useId, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent, type ReactNode} from 'react';
+import {useCallback, useId, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent, type ReactNode} from 'react';
 import {holdFocus} from '../Field/Field.focus.ts';
 import {useValidity} from '../Field/Field.validity.ts';
 import {capacity, display, keep, unmask} from './Input.mask.ts';
@@ -90,11 +90,23 @@ function Input({
                    id,
                    onBlur,
                    onInvalid,
+                   ref,
                    ...props
                }: InputProps) {
 
     const [own, setOwn] = useState(() => String(defaultValue ?? ''));
+    /*
+     * Внутренний ref нужен для каретки (см. handleChange), но внешний
+     * терять нельзя: поле часто фокусируют и измеряют снаружи, а внутри
+     * формы — ещё и ведут к нему фокус при ошибке. Поэтому ref раздваивается
+     * — свой держим в input, чужой прокидываем насквозь.
+     */
     const input = useRef<HTMLInputElement>(null);
+    const setInputRef = useCallback((node: HTMLInputElement | null) => {
+        input.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+    }, [ref]);
 
     const auto = useId();
     const validity = useValidity(error);
@@ -154,7 +166,7 @@ function Input({
 
                     <input
                         {...props}
-                        ref={input}
+                        ref={setInputRef}
                         id={fieldId}
                         /* При включённых приписках имя уходит скрытому полю ниже,
                            иначе значение отправилось бы дважды и без них. */

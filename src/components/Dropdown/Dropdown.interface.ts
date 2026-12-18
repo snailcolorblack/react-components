@@ -1,5 +1,6 @@
 // Dropdown.interface.ts
 import type {ButtonHTMLAttributes, CSSProperties, MouseEvent, ReactElement, ReactNode} from 'react';
+import type {MountMode} from '../Popover/Popover.interface.ts';
 import type {ButtonProps} from '../Button/Button.interface.ts';
 import type {PopoverPlacement, PopoverProps} from '../Popover/Popover.interface.ts';
 
@@ -131,6 +132,20 @@ interface DropdownOwnProps {
      * у Popover.
      */
     id?: string
+    /**
+     * Когда рисовать пункты меню. Само меню (роль `menu`, id для
+     * `aria-controls`, прокрутка) есть всегда — ленивым делается только
+     * наполнение.
+     *
+     * `eager` (по умолчанию) — пункты в разметке всегда, без состояния
+     * и перерисовок. `lazy` — не рисовать до первого открытия, дальше
+     * оставить. `open` — рисовать только пока открыто (с доживанием
+     * анимации закрытия).
+     *
+     * Для меню из многих пунктов, которое открывают редко, `lazy` убирает
+     * их узлы из разметки до первого открытия.
+     */
+    mount?: MountMode
 }
 
 /**
@@ -158,6 +173,6 @@ interface DropdownOwnProps {
  * у меню нет ни value, ни name, ни «выбранного» состояния.
  */
 export type DropdownProps =
-    Omit<PopoverProps, 'id' | 'ref' | 'children' | 'role' | 'popover' | 'label' | 'placement' | 'anchor'>
+    Omit<PopoverProps, 'id' | 'ref' | 'children' | 'role' | 'popover' | 'label' | 'placement' | 'anchor' | 'mount'>
     & DropdownOwnProps
     & (DefaultTrigger | CustomTrigger);

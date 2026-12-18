@@ -17,6 +17,7 @@ const meta = {
     args: {items: ITEMS, trigger: 'Действия'},
     argTypes: {
         placement: {control: 'inline-radio', options: ['block-end', 'block-start', 'inline-end', 'inline-start']},
+        mount: {control: 'inline-radio', options: ['eager', 'lazy', 'open']},
     },
     parameters: {
         docs: {description: {component: `Меню на том же нативном поповере: открытие, закрытие и возврат фокуса — браузерные,
@@ -48,4 +49,18 @@ export const СвойТриггер: Story = {
             <Button variant="OUTLINE"><span aria-hidden="true">☰</span> Кастомный триггер</Button>
         </Dropdown>
     ),
+};
+
+/**
+ * `mount="lazy"`: пункты не висят в разметке закрытого меню — они появляются
+ * при первом открытии (в DevTools видно, что до открытия `menu` пуст).
+ * Само `menu` остаётся на месте, поэтому `aria-controls` не ломается,
+ * а клавиатурное открытие по-прежнему ставит фокус на первый пункт.
+ *
+ * В eager (по умолчанию) меню вовсе обходится без состояния React — ленивый
+ * монтаж заводит его только ради того, чтобы длинный список не жил в закрытом
+ * меню.
+ */
+export const ЛенивоеМеню: Story = {
+    args: {mount: 'lazy', trigger: 'Ленивое меню'},
 };

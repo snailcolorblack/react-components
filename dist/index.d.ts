@@ -338,7 +338,11 @@ interface ButtonOwnProps<T extends ButtonTag> {
      *
      * 1. Читается ближайшая родительская форма, и только та, у которой
      *    есть `action`-функция. Обычная отправка на сервер сюда
-     *    не попадает: страница всё равно перезагрузится.
+     *    не попадает: страница всё равно перезагрузится. Так же мимо
+     *    проходят формы, которые отправляет не React: Inertia `<Form>`,
+     *    react-hook-form, ручной `fetch` в `onSubmit` — `useFormStatus`
+     *    видит только React Actions. Там состояние передавайте
+     *    руками: `<Button loading={processing}>`.
      * 2. Загрузку показывают ВСЕ кнопки отправки этой формы — какая
      *    из них нажата, платформа не сообщает. `type="button"` рядом
      *    не затрагивается.
@@ -807,6 +811,12 @@ type DrawerProps = Omit<ComponentPropsWithRef<'dialog'>, 'open' | 'children'> & 
 declare function Drawer({ open, onClose, side, variant, snap, defaultSnap, onSnapChange, drag, label, labels: words, className, style, children, ...props }: DrawerProps): react_jsx_runtime.JSX.Element;
 
 /**
+ * Стратегия монтажа содержимого накладного блока — общий тип пропа `mount`
+ * у Popover, Select и Dropdown. Живёт здесь (а не в хуке useMountGate):
+ * хуки исключены из публичных типов пакета, а `mount` — публичный контракт.
+ */
+type MountMode = 'eager' | 'lazy' | 'open';
+/**
  * С какой стороны триггера раскрывается поповер. Значения логические:
  * в RTL inline-end сам уезжает налево.
  *
@@ -856,6 +866,22 @@ interface PopoverOwnProps {
      * или commandfor, браузер делает его якорем автоматически.
      */
     anchor?: `--${string}`;
+    /**
+     * Когда рисовать содержимое поповера.
+     *
+     * `eager` (по умолчанию) — всегда: дети в разметке и в SSR-HTML,
+     * Ctrl+F находит их в закрытом поповере, состояния React нет вовсе.
+     * `lazy` — не рисовать до первого открытия, дальше оставить
+     * смонтированным (прокрутка и ввод переживают закрытие).
+     * `open` — рисовать только пока открыт; при закрытии содержимое
+     * размонтируется (с доживанием анимации ухода, как у Dialog).
+     *
+     * Небесплатно: `lazy` и `open` заводят одно состояние и слушатель
+     * события `toggle`. Для навигации и лёгких меню оставляйте `eager` —
+     * ленивый монтаж уберёт содержимое из начального HTML ради экономии,
+     * которой там нет.
+     */
+    mount?: MountMode;
 }
 /**
  * Поповер — всплывающее окно без затемнения: не забирает фокус, не запирает
@@ -994,6 +1020,20 @@ interface DropdownOwnProps {
      * у Popover.
      */
     id?: string;
+    /**
+     * Когда рисовать пункты меню. Само меню (роль `menu`, id для
+     * `aria-controls`, прокрутка) есть всегда — ленивым делается только
+     * наполнение.
+     *
+     * `eager` (по умолчанию) — пункты в разметке всегда, без состояния
+     * и перерисовок. `lazy` — не рисовать до первого открытия, дальше
+     * оставить. `open` — рисовать только пока открыто (с доживанием
+     * анимации закрытия).
+     *
+     * Для меню из многих пунктов, которое открывают редко, `lazy` убирает
+     * их узлы из разметки до первого открытия.
+     */
+    mount?: MountMode;
 }
 /**
  * Меню действий: кнопка и выпадающий список.
@@ -1019,9 +1059,9 @@ interface DropdownOwnProps {
  * Для выбора значения в форме это не подходит: там нужен Select —
  * у меню нет ни value, ни name, ни «выбранного» состояния.
  */
-type DropdownProps = Omit<PopoverProps, 'id' | 'ref' | 'children' | 'role' | 'popover' | 'label' | 'placement' | 'anchor'> & DropdownOwnProps & (DefaultTrigger | CustomTrigger);
+type DropdownProps = Omit<PopoverProps, 'id' | 'ref' | 'children' | 'role' | 'popover' | 'label' | 'placement' | 'anchor' | 'mount'> & DropdownOwnProps & (DefaultTrigger | CustomTrigger);
 
-declare function Dropdown({ trigger, items, triggerProps, children, placement, id, className, onKeyDown, onToggle, 'aria-label': label, 'aria-labelledby': labelledBy, ...props }: DropdownProps): react_jsx_runtime.JSX.Element;
+declare function Dropdown({ trigger, items, triggerProps, children, placement, id, mount, className, onKeyDown, onToggle, 'aria-label': label, 'aria-labelledby': labelledBy, ...props }: DropdownProps): react_jsx_runtime.JSX.Element;
 
 /** Как лежат элементы внутри группы. */
 type FieldsetOrientation = 'block' | 'inline';
@@ -1654,7 +1694,7 @@ type InputProps = (InputOwnProps & {
     mask?: undefined;
 } & Native);
 
-declare function Input({ label, name, value, defaultValue, onChange, mask, format, prefix, suffix, affixInValue, error, className, style, id, onBlur, onInvalid, ...props }: InputProps): react_jsx_runtime.JSX.Element;
+declare function Input({ label, name, value, defaultValue, onChange, mask, format, prefix, suffix, affixInValue, error, className, style, id, onBlur, onInvalid, ref, ...props }: InputProps): react_jsx_runtime.JSX.Element;
 
 /**
  * Значение JSON. `null` здесь не для полноты: он в JSON есть, и без него
@@ -1851,7 +1891,7 @@ type PaginationProps = Omit<ComponentPropsWithRef<'nav'>, 'onChange'> & Paginati
 
 declare function Pagination({ page, total, href, onChange, siblings, boundaries, arrows, edges, status, label, labels: words, firstIcon, previousIcon, nextIcon, lastIcon, className, ...props }: PaginationProps): react_jsx_runtime.JSX.Element | null;
 
-declare function Popover({ id, popover, label, role, placement, anchor, className, style, ...props }: PopoverProps): react_jsx_runtime.JSX.Element;
+declare function Popover({ id, popover, label, role, placement, anchor, mount, className, style, children, ref, ...props }: PopoverProps): react_jsx_runtime.JSX.Element;
 
 /**
  * Каким показан ход дела.
@@ -2239,8 +2279,38 @@ interface ScrollOwnProps {
      * Замер разовый, наблюдателя за размером нет: при смене вёрстки
      * по медиавыражению значение останется прежним — там, где отступ
      * меняется, лучше передать его строкой.
+     *
+     * Взаимоисключается с `overflow` (тот главнее): вместе включать нельзя.
      */
     bleed?: boolean | string;
+    /**
+     * Контент виден за пределами блока прокрутки, но не дальше ближайшего
+     * предка с `overflow: hidden`.
+     *
+     *     <div style={{inlineSize: 700, overflow: 'hidden'}}>
+     *         <Scroll overflow="200px" direction="row"
+     *                 style={{inlineSize: 300, marginInline: 'auto', gap: '1rem'}}>
+     *             …
+     *         </Scroll>
+     *     </div>
+     *
+     * Блок остаётся прежнего размера (300px по центру), а его клип уезжает
+     * наружу на указанную величину по всем сторонам — лента едет во всю
+     * ширину внешнего контейнера (700px), срезаясь только его `overflow`.
+     *
+     * Полоса и стрелки остаются при блоке: нативный скроллбар оказывается за
+     * внешним клипом и не виден сам собой, поэтому ленту ведут `fade`/`arrows`,
+     * а полосу прячут `bar={false}`.
+     *
+     * `true` — включить режим, величину взять из `--scroll-overflow`; строка —
+     * задать величину сразу (`overflow="200px"`). Раскладку детей в этом режиме
+     * держит `direction` (строка `style`-флексом не доходит до ленты — её клип
+     * собран иначе).
+     *
+     * Взаимоисключается с `bleed`: оба перекраивают margin/padding ленты.
+     * `overflow` главнее — при нём `bleed` не действует.
+     */
+    overflow?: boolean | string;
     /**
      * Показывать полосу прокрутки. По умолчанию да.
      *
@@ -2296,7 +2366,7 @@ type ScrollArrows = {
  */
 type ScrollProps<T extends ElementType = 'div'> = ScrollOwnProps & ScrollArrows & Omit<ComponentPropsWithRef<T>, keyof ScrollOwnProps | 'arrows' | 'startLabel' | 'endLabel'>;
 
-declare function Scroll<T extends ElementType = 'div'>({ as, axis, direction, mode, label, trap, fade, arrows, startLabel, endLabel, bleed, bar, className, children, ref, ...props }: ScrollProps<T>): react_jsx_runtime.JSX.Element;
+declare function Scroll<T extends ElementType = 'div'>({ as, axis, direction, mode, label, trap, fade, arrows, startLabel, endLabel, bleed, overflow, bar, className, children, ref, ...props }: ScrollProps<T>): react_jsx_runtime.JSX.Element;
 
 /**
  * Сколько значений можно выбрать.
@@ -2487,6 +2557,19 @@ interface SelectOwnProps<T> {
      * обязательно — см. {@link SelectMultiProps.countLabel}.
      */
     countLabel?: (count: number) => string;
+    /**
+     * Когда рисовать пункты списка. Сам `listbox` (роль, прокрутка, связь
+     * с кнопкой через `aria-controls`) есть всегда — ленивым делается только
+     * наполнение.
+     *
+     * `eager` (по умолчанию) — пункты в разметке всегда.
+     * `lazy` — не рисовать до первого открытия, дальше оставить.
+     * `open` — рисовать только пока открыт (с доживанием анимации закрытия).
+     *
+     * Для длинных списков (сотни пунктов), которые открывают не всегда,
+     * `lazy` убирает узлы из разметки до первого открытия.
+     */
+    mount?: MountMode;
 }
 /** Пропсы варианта с одним значением. */
 interface SelectSingleProps<T> extends SelectOwnProps<T> {
@@ -2551,7 +2634,7 @@ interface SelectMultiProps<T> extends SelectOwnProps<T> {
  */
 type SelectProps<T> = Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> & (SelectSingleProps<T> | SelectMultiProps<T>);
 
-declare function Select<T>({ items, label, variant, itemLabel, itemValue, itemText, itemRender, itemDisabled, chipRender, arrowIcon, removeLabel, countLabel, name, disabled, required, error, value, defaultValue, onChange, className, style, ...props }: SelectProps<T>): react_jsx_runtime.JSX.Element;
+declare function Select<T>({ items, label, variant, itemLabel, itemValue, itemText, itemRender, itemDisabled, chipRender, arrowIcon, removeLabel, countLabel, name, disabled, required, error, value, defaultValue, onChange, mount, className, style, ...props }: SelectProps<T>): react_jsx_runtime.JSX.Element;
 
 /** Одно деление шкалы. */
 interface Step {
@@ -3136,7 +3219,7 @@ interface PlateProps {
     onDismiss: () => void;
 }
 
-declare function Toast({ position, duration, label, closeLabel, className, ref, }: ToastProps): react.ReactPortal;
+declare function Toast({ position, duration, label, closeLabel, className, ref, }: ToastProps): react.ReactPortal | null;
 
 /** С какой стороны триггера появляется подсказка. */
 type TooltipPlacement = 'block-start' | 'block-end' | 'inline-start' | 'inline-end';
@@ -3303,7 +3386,7 @@ interface TabsState {
 declare function useTabs(who: string): TabsState;
 
 export { Accordion, Alert, Breadcrumbs, Button, ButtonGroup, Checkbox, Container, Dialog, Drawer, Dropdown, Fieldset, Flow, Form, Input, Item, JsonViewer, Pagination, Popover, Progress, Radio, Range, Scroll, Select, Steps, Switch, Tabs, Textarea, Toast, Tooltip, Typography, Wrapper, useFlow, useTabs };
-export type { AccordionContentProps, AccordionHeaderProps, AccordionProps, AccordionTitleTag, AlertProps, AlertVariant, BreadcrumbsLabels, BreadcrumbsProps, ButtonCommand, ButtonGroupItemProps, ButtonGroupProps, ButtonGroupVariant, ButtonProps, ButtonSize, ButtonTag, ButtonVariant, CheckboxProps, ContainerProps, ContainerSize, Crumb, DialogClosedBy, DialogProps, DrawerDrag, DrawerLabels, DrawerProps, DrawerSide, DrawerSnap, DrawerVariant, DropdownAction, DropdownItem, DropdownLink, DropdownProps, DropdownTriggerElement, DropdownTriggerProps, FieldsetOrientation, FieldsetProps, FlowProps, FlowResult, FlowState, FlowStep, FlowTools, FormErrors, FormProps, FormState, FormTools, FormValue, FormValues, InputProps, JsonValue, JsonViewerLabels, JsonViewerProps, PaginationLabels, PaginationProps, PlateProps, PopoverPlacement, PopoverProps, ProgressProps, ProgressVariant, RadioProps, RangeMark, RangePairProps, RangeProps, RangeSingleProps, ScrollArrows, ScrollAxis, ScrollDirection, ScrollMode, ScrollProps, SelectAccessor, SelectMultiProps, SelectProps, SelectSingleProps, SelectVariant, Step, StepState, StepsLabels, StepsOrientation, StepsProps, SwitchProps, TabsButtonProps, TabsButtonsProps, TabsContentProps, TabsMotion, TabsOrientation, TabsProps, TabsVariant, TextareaProps, ToastHandle, ToastOptions, ToastPosition, ToastProps, TooltipMode, TooltipPlacement, TooltipProps, TypographyExtraVariant, TypographyProps, TypographyTag, TypographyTagVariant, TypographyVariant, WrapperProps, WrapperVariant };
+export type { AccordionContentProps, AccordionHeaderProps, AccordionProps, AccordionTitleTag, AlertProps, AlertVariant, BreadcrumbsLabels, BreadcrumbsProps, ButtonCommand, ButtonGroupItemProps, ButtonGroupProps, ButtonGroupVariant, ButtonProps, ButtonSize, ButtonTag, ButtonVariant, CheckboxProps, ContainerProps, ContainerSize, Crumb, DialogClosedBy, DialogProps, DrawerDrag, DrawerLabels, DrawerProps, DrawerSide, DrawerSnap, DrawerVariant, DropdownAction, DropdownItem, DropdownLink, DropdownProps, DropdownTriggerElement, DropdownTriggerProps, FieldsetOrientation, FieldsetProps, FlowProps, FlowResult, FlowState, FlowStep, FlowTools, FormErrors, FormProps, FormState, FormTools, FormValue, FormValues, InputProps, JsonValue, JsonViewerLabels, JsonViewerProps, MountMode, PaginationLabels, PaginationProps, PlateProps, PopoverPlacement, PopoverProps, ProgressProps, ProgressVariant, RadioProps, RangeMark, RangePairProps, RangeProps, RangeSingleProps, ScrollArrows, ScrollAxis, ScrollDirection, ScrollMode, ScrollProps, SelectAccessor, SelectMultiProps, SelectProps, SelectSingleProps, SelectVariant, Step, StepState, StepsLabels, StepsOrientation, StepsProps, SwitchProps, TabsButtonProps, TabsButtonsProps, TabsContentProps, TabsMotion, TabsOrientation, TabsProps, TabsVariant, TextareaProps, ToastHandle, ToastOptions, ToastPosition, ToastProps, TooltipMode, TooltipPlacement, TooltipProps, TypographyExtraVariant, TypographyProps, TypographyTag, TypographyTagVariant, TypographyVariant, WrapperProps, WrapperVariant };
 /**
  * Invoker Commands API — декларативные триггеры.
  *

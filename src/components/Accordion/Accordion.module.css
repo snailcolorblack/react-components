@@ -1,203 +1,205 @@
-/* -------------------------------------------------------------------------- */
-/*  Корень                                                                    */
-/* -------------------------------------------------------------------------- */
+@layer components {
+    /* -------------------------------------------------------------------------- */
+    /*  Корень                                                                    */
+    /* -------------------------------------------------------------------------- */
 
-.accordion {
-    /*
-     * Знобики (--accordion-title/-accent/-duration/-divider …) со своими
-     * дефолтами объявлены на :root в component-tokens.css (@layer components)
-     * и перебиваются из :root, .класса или style на элементе:
-     *   <Accordion style={{'--accordion-accent': 'var(--blue-color-200)'}} />
-     * Дочерние правила видят их наследованием.
-     */
-    display: block;
-    inline-size: 100%;
-    padding-block: calc(var(--base-gap) * 3);
-    padding-inline: calc(var(--base-gap) * 2);
-}
-
-.accordion:not(:last-child) {
-    border-bottom: var(--border-width, 0.0625rem) solid var(--accordion-divider);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Заголовок                                                                 */
-/* -------------------------------------------------------------------------- */
-
-.accordion_header {
-    outline: none;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--base-gap);
-    text-align: start;
-    font-size: var(--accordion-title-size);
-    font-weight: var(--accordion-title-weight);
-    color: var(--accordion-title);
-    transition: color var(--accordion-hover-duration) var(--ease-in-out);
-
-    .accordion_header__title {
-        margin: 0;
-        padding: 0;
-        font: inherit;
+    .accordion {
+        /*
+         * Знобики (--accordion-title/-accent/-duration/-divider …) со своими
+         * дефолтами объявлены на :root в component-tokens.css (@layer components)
+         * и перебиваются из :root, .класса или style на элементе:
+         *   <Accordion style={{'--accordion-accent': 'var(--blue-color-200)'}} />
+         * Дочерние правила видят их наследованием.
+         */
+        display: block;
+        inline-size: 100%;
+        padding-block: calc(var(--base-gap) * 3);
+        padding-inline: calc(var(--base-gap) * 2);
     }
-}
 
-.accordion_header::-webkit-details-marker {
-    display: none;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Иконка                                                                    */
-/* -------------------------------------------------------------------------- */
-
-.icon {
-    flex: 0 0 auto;
-    rotate: 0deg;
-    transition: rotate var(--accordion-duration) var(--ease-in-out);
-}
-
-/*
- * Значок по умолчанию (когда icon не передан): «плюс» из двух полос
- * currentColor — виден и без theme.css. Общий поворот .icon на 45° при
- * открытии превращает его в «крестик». Размер в em — тянется за шрифтом.
- */
-.icon_default {
-    position: relative;
-    inline-size: 0.75em;
-    block-size: 0.75em;
-}
-
-.icon_default::before,
-.icon_default::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 0;
-    inline-size: 100%;
-    block-size: 0.125em;
-    translate: 0 -50%;
-    border-radius: 0.0625em;
-    background-color: currentColor;
-}
-
-.icon_default::after {
-    rotate: 90deg;
-}
-
-/*
- * Раскрытый заголовок красится акцентом. Цвет задан через переменную
- * заголовка, а не прямым color: тогда ховер ниже перекрывает его одним
- * правилом, не воюя со специфичностью.
- */
-.accordion[open] > .accordion_header {
-    --accordion-title: var(--accordion-accent);
-}
-
-.accordion[open] > .accordion_header > .icon {
-    rotate: 45deg;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Раскрытие                                                                 */
-/*                                                                            */
-/*  Высоту ведёт строка сетки 0fr → 1fr, а не block-size: 0 → auto. Переход   */
-/*  к auto требует interpolate-size, он есть только в Chromium, и в Firefox   */
-/*  и Safari блок раскрывался скачком (замерено: 2 значения высоты против 14).*/
-/*  Строка сетки анимируется во всех трёх; где нет ::details-content,         */
-/*  остаётся родное раскрытие без анимации.                                   */
-/* -------------------------------------------------------------------------- */
-
-.accordion::details-content {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    overflow: clip;
-    overflow-clip-margin: 0.125rem;
-    transition:
-            opacity            var(--accordion-fade-out) var(--ease-in-out),
-            grid-template-rows var(--accordion-duration) var(--ease-in-out),
-            content-visibility var(--accordion-duration) allow-discrete;
-}
-
-.accordion[open]::details-content {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    transition:
-            opacity            var(--accordion-fade-in) var(--ease-out) 0.05s,
-            grid-template-rows var(--accordion-duration) var(--ease-out),
-            content-visibility var(--accordion-duration) allow-discrete;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Тело контента                                                             */
-/* -------------------------------------------------------------------------- */
-
-/*
- * Отступ сверху тоже сворачивается, и это не украшение.
- *
- * min-block-size: 0 обнуляет только содержимое; внутренний отступ
- * прибавляется поверх него и ставит строке сетки пол. Замерено
- * в Chromium 141: высота шла 214 → 70 за 259 мс, замирала на 70,
- * а на 309 мс падала до 66 — это content-visibility в конце перехода
- * убирал те самые 4px отступа. Снаружи читалось как второй рывок
- * «дозакрытия» уже после закрытия.
- *
- * Теперь отступа у закрытого нет вовсе, и он приезжает вместе
- * с раскрытием: строка сетки доходит до нуля, и убирать в конце нечего.
- */
-.accordion_content {
-    display: flex;
-    flex-direction: column;
-    /* Без этого элемент сетки не сжимается ниже содержимого, и строка 0fr
-       остаётся высотой с него. Обрезает ::details-content. */
-    min-block-size: 0;
-    padding-block-start: 0;
-    color: var(--accordion-content);
-    transition: padding-block-start var(--accordion-duration) var(--ease-in-out);
-}
-
-.accordion[open] .accordion_content {
-    padding-block-start: var(--base-gap);
-    transition: padding-block-start var(--accordion-duration) var(--ease-out);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Интерактив                                                                */
-/* -------------------------------------------------------------------------- */
-
-.accordion:has(> .accordion_header:focus-visible) {
-    outline: var(--ring-width, 0.125rem) solid var(--accordion-ring);
-    outline-offset: calc(var(--ring-width, 0.125rem) * -0.5);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    /*
-     * Селектор с родителем намеренно: .accordion_header:hover (0,2,0)
-     * проигрывал бы правилу .accordion[open] > .accordion_header (0,3,0),
-     * и раскрытый заголовок переставал бы отзываться на ховер. Здесь
-     * специфичности равны (0,3,0), а это правило идёт ниже по файлу —
-     * значит выигрывает оно.
-     */
-    .accordion > .accordion_header:hover {
-        --accordion-title: var(--accordion-accent-hover);
+    .accordion:not(:last-child) {
+        border-bottom: var(--border-width, 0.0625rem) solid var(--accordion-divider);
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Reduced motion                                                            */
-/* -------------------------------------------------------------------------- */
+    /* -------------------------------------------------------------------------- */
+    /*  Заголовок                                                                 */
+    /* -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-    .accordion_content,
-    .accordion[open] .accordion_content,
-    .accordion::details-content,
-    .accordion[open]::details-content,
-    .icon,
     .accordion_header {
-        transition-duration: 0.01ms;
-        transition-delay: 0s;
+        outline: none;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--base-gap);
+        text-align: start;
+        font-size: var(--accordion-title-size);
+        font-weight: var(--accordion-title-weight);
+        color: var(--accordion-title);
+        transition: color var(--accordion-hover-duration) var(--ease-in-out);
+
+        .accordion_header__title {
+            margin: 0;
+            padding: 0;
+            font: inherit;
+        }
+    }
+
+    .accordion_header::-webkit-details-marker {
+        display: none;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Иконка                                                                    */
+    /* -------------------------------------------------------------------------- */
+
+    .icon {
+        flex: 0 0 auto;
+        rotate: 0deg;
+        transition: rotate var(--accordion-duration) var(--ease-in-out);
+    }
+
+    /*
+     * Значок по умолчанию (когда icon не передан): «плюс» из двух полос
+     * currentColor — виден и без theme.css. Общий поворот .icon на 45° при
+     * открытии превращает его в «крестик». Размер в em — тянется за шрифтом.
+     */
+    .icon_default {
+        position: relative;
+        inline-size: 0.75em;
+        block-size: 0.75em;
+    }
+
+    .icon_default::before,
+    .icon_default::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 0;
+        inline-size: 100%;
+        block-size: 0.125em;
+        translate: 0 -50%;
+        border-radius: 0.0625em;
+        background-color: currentColor;
+    }
+
+    .icon_default::after {
+        rotate: 90deg;
+    }
+
+    /*
+     * Раскрытый заголовок красится акцентом. Цвет задан через переменную
+     * заголовка, а не прямым color: тогда ховер ниже перекрывает его одним
+     * правилом, не воюя со специфичностью.
+     */
+    .accordion[open] > .accordion_header {
+        --accordion-title: var(--accordion-accent);
+    }
+
+    .accordion[open] > .accordion_header > .icon {
+        rotate: 45deg;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Раскрытие                                                                 */
+    /*                                                                            */
+    /*  Высоту ведёт строка сетки 0fr → 1fr, а не block-size: 0 → auto. Переход   */
+    /*  к auto требует interpolate-size, он есть только в Chromium, и в Firefox   */
+    /*  и Safari блок раскрывался скачком (замерено: 2 значения высоты против 14).*/
+    /*  Строка сетки анимируется во всех трёх; где нет ::details-content,         */
+    /*  остаётся родное раскрытие без анимации.                                   */
+    /* -------------------------------------------------------------------------- */
+
+    .accordion::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        overflow: clip;
+        overflow-clip-margin: 0.125rem;
+        transition:
+                opacity            var(--accordion-fade-out) var(--ease-in-out),
+                grid-template-rows var(--accordion-duration) var(--ease-in-out),
+                content-visibility var(--accordion-duration) allow-discrete;
+    }
+
+    .accordion[open]::details-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transition:
+                opacity            var(--accordion-fade-in) var(--ease-out) 0.05s,
+                grid-template-rows var(--accordion-duration) var(--ease-out),
+                content-visibility var(--accordion-duration) allow-discrete;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Тело контента                                                             */
+    /* -------------------------------------------------------------------------- */
+
+    /*
+     * Отступ сверху тоже сворачивается, и это не украшение.
+     *
+     * min-block-size: 0 обнуляет только содержимое; внутренний отступ
+     * прибавляется поверх него и ставит строке сетки пол. Замерено
+     * в Chromium 141: высота шла 214 → 70 за 259 мс, замирала на 70,
+     * а на 309 мс падала до 66 — это content-visibility в конце перехода
+     * убирал те самые 4px отступа. Снаружи читалось как второй рывок
+     * «дозакрытия» уже после закрытия.
+     *
+     * Теперь отступа у закрытого нет вовсе, и он приезжает вместе
+     * с раскрытием: строка сетки доходит до нуля, и убирать в конце нечего.
+     */
+    .accordion_content {
+        display: flex;
+        flex-direction: column;
+        /* Без этого элемент сетки не сжимается ниже содержимого, и строка 0fr
+           остаётся высотой с него. Обрезает ::details-content. */
+        min-block-size: 0;
+        padding-block-start: 0;
+        color: var(--accordion-content);
+        transition: padding-block-start var(--accordion-duration) var(--ease-in-out);
+    }
+
+    .accordion[open] .accordion_content {
+        padding-block-start: var(--base-gap);
+        transition: padding-block-start var(--accordion-duration) var(--ease-out);
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Интерактив                                                                */
+    /* -------------------------------------------------------------------------- */
+
+    .accordion:has(> .accordion_header:focus-visible) {
+        outline: var(--ring-width, 0.125rem) solid var(--accordion-ring);
+        outline-offset: calc(var(--ring-width, 0.125rem) * -0.5);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        /*
+         * Селектор с родителем намеренно: .accordion_header:hover (0,2,0)
+         * проигрывал бы правилу .accordion[open] > .accordion_header (0,3,0),
+         * и раскрытый заголовок переставал бы отзываться на ховер. Здесь
+         * специфичности равны (0,3,0), а это правило идёт ниже по файлу —
+         * значит выигрывает оно.
+         */
+        .accordion > .accordion_header:hover {
+            --accordion-title: var(--accordion-accent-hover);
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Reduced motion                                                            */
+    /* -------------------------------------------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+        .accordion_content,
+        .accordion[open] .accordion_content,
+        .accordion::details-content,
+        .accordion[open]::details-content,
+        .icon,
+        .accordion_header {
+            transition-duration: 0.01ms;
+            transition-delay: 0s;
+        }
     }
 }

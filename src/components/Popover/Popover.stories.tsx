@@ -1,7 +1,26 @@
+import {useState} from 'react';
 import {Button} from '../Button/Button';
 import {Typography} from '../Typography/Typography';
 import {Popover} from './Popover';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+
+/*
+ * Проба монтажа: засекает время своего появления и считает, сколько раз
+ * её вообще смонтировали. По ней видно разницу режимов mount — eager
+ * монтируется один раз сразу, lazy при первом открытии и дальше живёт,
+ * open пересоздаётся на каждое открытие (счётчик растёт, время обновляется).
+ */
+let mounts = 0;
+
+function MountProbe() {
+    const [info] = useState(() => ({at: new Date().toLocaleTimeString(), n: ++mounts}));
+
+    return (
+        <Typography as="p">
+            Смонтировано в {info.at} (всего раз: {info.n}).
+        </Typography>
+    );
+}
 
 const meta = {
     title: 'Слои/Popover',
@@ -10,6 +29,7 @@ const meta = {
     argTypes: {
         placement: {control: 'inline-radio', options: ['block-end', 'block-start', 'inline-end', 'inline-start']},
         popover: {control: 'inline-radio', options: ['auto', 'manual', 'hint']},
+        mount: {control: 'inline-radio', options: ['eager', 'lazy', 'open']},
     },
     parameters: {
         docs: {description: {component: `Нативный \`popover\`: верхний слой (не режется \`overflow\` и не спорит с \`z-index\`),
@@ -58,5 +78,36 @@ export const Ручной: Story = {
             <Typography as="p">Закройте кнопкой ниже.</Typography>
             <Button popoverTarget="story-popover-manual" popoverTargetAction="hide">Закрыть</Button>
         </Popover>
+    </>,
+};
+
+/**
+ * `mount="lazy"`: содержимого нет в разметке до первого открытия, дальше оно
+ * остаётся смонтированным. Откройте и закройте несколько раз — время и счётчик
+ * в пробе не меняются: смонтировали её один раз, при первом открытии.
+ *
+ * Для тяжёлых панелей (медиа, большие формы), которые открывают часто.
+ */
+export const ЛенивыйПриОткрытии: Story = {
+    args: {mount: 'lazy', id: 'story-popover-lazy'},
+    render: args => <>
+        <Button popoverTarget="story-popover-lazy" variant="OUTLINE">Открыть лениво</Button>
+        <Popover {...args} id="story-popover-lazy"><MountProbe/></Popover>
+    </>,
+};
+
+/**
+ * `mount="open"`: содержимое живёт только пока поповер открыт, а при закрытии
+ * размонтируется — с доживанием анимации ухода (как у Dialog). Откройте
+ * и закройте несколько раз: счётчик в пробе растёт, время обновляется —
+ * содержимое пересоздаётся каждый раз, и его состояние сбрасывается.
+ *
+ * Для самого тяжёлого содержимого, которому сброс состояния не вредит.
+ */
+export const ТолькоПокаОткрыт: Story = {
+    args: {mount: 'open', id: 'story-popover-open'},
+    render: args => <>
+        <Button popoverTarget="story-popover-open" variant="OUTLINE">Открыть</Button>
+        <Popover {...args} id="story-popover-open"><MountProbe/></Popover>
     </>,
 };

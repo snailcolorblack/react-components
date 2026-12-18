@@ -1,14 +1,15 @@
 // index.ts — публичный API пакета react-components.
 
 /*
- * Дефолты токенов. Едут в styles.css, поэтому компоненты работают без theme.css
- * и без :root потребителя. Глобальные — через @property с initial-value
- * (tokens.css); знобики компонентов — на :root в @layer components
- * (component-tokens.css), откуда перебиваются из :root/.класса/style (неслоёное
- * бьёт слой независимо от порядка импорта). theme.css и :root просто перебивают.
+ * Дефолты токенов (tokens.css + component-tokens.css) в JS-бандл НЕ импортируются:
+ * сборка собирает их в отдельный dist/token.css, а стилизацию компонентов —
+ * в dist/style.css. Объединённый dist/styles.css (token + style) остаётся для
+ * обратной совместимости. Подключается нужное самим потребителем:
+ *   import 'react-components/styles.css';                     // всё сразу
+ *   import 'react-components/token.css';                      // только переменные
+ *   import 'react-components/style.css';                      // только стилизация
+ *   import 'react-components/theme.css';                      // палитра (Mode 2)
  */
-import './component-tokens.css';
-import './tokens.css';
 
 /* --- Компоненты ----------------------------------------------------------- */
 export {Accordion} from './components/Accordion/Accordion.tsx';
@@ -47,6 +48,8 @@ export {useFlow} from './components/Flow/Flow.context.ts';
 export {useTabs} from './components/Tabs/Tabs.context.ts';
 
 /* --- Публичные типы ------------------------------------------------------- */
+/* MountMode (тип пропа mount у Popover/Select/Dropdown) экспортируется вместе
+   с Popover.interface ниже — он объявлен там. */
 export type * from './components/Accordion/Accordion.interface.ts';
 export type * from './components/Alert/Alert.interface.ts';
 export type * from './components/Breadcrumbs/Breadcrumbs.interface.ts';

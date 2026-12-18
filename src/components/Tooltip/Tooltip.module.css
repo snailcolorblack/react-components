@@ -1,139 +1,141 @@
-/* -------------------------------------------------------------------------- */
-/*  Подсказка                                                                 */
-/*                                                                            */
-/*  Верхний слой, закрытие по Esc и по клику мимо, отдельный слой относительно */
-/*  меню — всё это даёт popover="hint". Стилям остаётся оформление и привязка  */
-/*  к триггеру.                                                                */
-/* -------------------------------------------------------------------------- */
+@layer components {
+    /* -------------------------------------------------------------------------- */
+    /*  Подсказка                                                                 */
+    /*                                                                            */
+    /*  Верхний слой, закрытие по Esc и по клику мимо, отдельный слой относительно */
+    /*  меню — всё это даёт popover="hint". Стилям остаётся оформление и привязка  */
+    /*  к триггеру.                                                                */
+    /* -------------------------------------------------------------------------- */
 
-.tooltip {
-    /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-
-    /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
-    --tooltip-anchor: auto;
-    --tooltip-area: block-start span-inline-end;
-    --tooltip-origin: bottom center;
-    --tooltip-margin-block: 0 var(--tooltip-gap);
-    --tooltip-margin-inline: 0;
-    --anchor-x: 50%;
-    --anchor-y: 50%;
-    --anchor-sign-x: 0;
-    --anchor-sign-y: 0;
-
-    /*
-     * Цветовые/размерные знобики (--tooltip-background/-foreground/-border/
-     * -max-width …) со своими дефолтами — на :root в component-tokens.css
-     * (@layer components). Перебить можно из :root, .класса или style:
-     *   <Tooltip style={{'--tooltip-background': 'var(--base-color-500)'}} …/>
-     * (Выше — служебные позиционные токены, их ставит компонент.)
-     */
-
-
-    padding: var(--base-gap) calc(var(--base-gap) * 2);
-    border: var(--border-width, 0.0625rem) solid var(--tooltip-border);
-    border-radius: var(--base-gap);
-    color: var(--tooltip-foreground);
-    background-color: var(--tooltip-background);
-    font-size: var(--font-size-14, 0.875rem);
-
-    /*
-     * Курсор проходит подсказку насквозь: перекрывая триггер, она иначе
-     * ловила бы pointerleave с кнопки и pointerenter на себя без конца,
-     * и подсказка мигала бы. Наведение на неё саму мы возвращаем ниже.
-     */
-    pointer-events: none;
-
-    opacity: 0;
-    transition:
-            opacity var(--tooltip-duration) var(--ease-in-out);
-}
-
-/* Закрытие анимируется только вместе с overlay: причина описана в Popover. */
-@supports (overlay: auto) {
     .tooltip {
-        transition:
-                opacity var(--tooltip-duration) var(--ease-in-out),
-                display var(--tooltip-duration) allow-discrete,
-                overlay var(--tooltip-duration) allow-discrete;
-    }
-}
+        /* Настройка: задаётся на самом компоненте, через style или свой класс. */
 
-/*
- * Наводимость по WCAG 1.4.13: на открытую подсказку курсор перевести можно,
- * и она не исчезнет. Только открытую — закрытая обязана оставаться прозрачной
- * для курсора, иначе перехватит клик по элементу под собой.
- */
-.tooltip:popover-open {
-    pointer-events: auto;
-    opacity: 1;
-}
+        /* Служебные: значение выставляет компонент инлайном, снаружи не задавать. */
+        --tooltip-anchor: auto;
+        --tooltip-area: block-start span-inline-end;
+        --tooltip-origin: bottom center;
+        --tooltip-margin-block: 0 var(--tooltip-gap);
+        --tooltip-margin-inline: 0;
+        --anchor-x: 50%;
+        --anchor-y: 50%;
+        --anchor-sign-x: 0;
+        --anchor-sign-y: 0;
 
-@starting-style {
-    .tooltip:popover-open {
+        /*
+         * Цветовые/размерные знобики (--tooltip-background/-foreground/-border/
+         * -max-width …) со своими дефолтами — на :root в component-tokens.css
+         * (@layer components). Перебить можно из :root, .класса или style:
+         *   <Tooltip style={{'--tooltip-background': 'var(--base-color-500)'}} …/>
+         * (Выше — служебные позиционные токены, их ставит компонент.)
+         */
+
+
+        padding: var(--base-gap) calc(var(--base-gap) * 2);
+        border: var(--border-width, 0.0625rem) solid var(--tooltip-border);
+        border-radius: var(--base-gap);
+        color: var(--tooltip-foreground);
+        background-color: var(--tooltip-background);
+        font-size: var(--font-size-14, 0.875rem);
+
+        /*
+         * Курсор проходит подсказку насквозь: перекрывая триггер, она иначе
+         * ловила бы pointerleave с кнопки и pointerenter на себя без конца,
+         * и подсказка мигала бы. Наведение на неё саму мы возвращаем ниже.
+         */
+        pointer-events: none;
+
         opacity: 0;
+        transition:
+                opacity var(--tooltip-duration) var(--ease-in-out);
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Привязка к триггеру                                                       */
-/*                                                                            */
-/*  Имя якоря приходит из компонента: он же ставит anchor-name на сам триггер. */
-/*  Вручную, а не через position-anchor: auto, — неявный якорь появляется      */
-/*  только у поповера, открытого через popovertarget или commandfor, а         */
-/*  подсказка открывается вызовом showPopover().                               */
-/* -------------------------------------------------------------------------- */
-
-@supports (position-area: block-start) {
-    .tooltip {
-        /* fixed, а не absolute: причина описана в Popover. */
-        position: fixed;
-        position-anchor: var(--tooltip-anchor);
-        position-area: var(--tooltip-area);
-        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-
-        margin: 0;
-        margin-block: var(--tooltip-margin-block);
-        margin-inline: var(--tooltip-margin-inline);
-
-        /* Подсказка короткая по определению: шире 16rem это уже не подсказка.
-           Вычитание зазора и отступа не даёт ей прилипнуть к краю экрана. */
-        inline-size: max-content;
-        max-inline-size: min(var(--tooltip-max-width), calc(100% - var(--tooltip-gap) - var(--tooltip-inset)));
-
-        transform-origin: var(--tooltip-origin);
+    /* Закрытие анимируется только вместе с overlay: причина описана в Popover. */
+    @supports (overlay: auto) {
+        .tooltip {
+            transition:
+                    opacity var(--tooltip-duration) var(--ease-in-out),
+                    display var(--tooltip-duration) allow-discrete,
+                    overlay var(--tooltip-duration) allow-discrete;
+        }
     }
-}
 
-/* Без anchor positioning координаты приносит Popover.fallback.ts. */
-@supports not (position-area: block-start) {
-    .tooltip {
-        position: fixed;
-        inset: auto;
-        top: calc(var(--anchor-y) + var(--tooltip-gap) * var(--anchor-sign-y));
-        left: calc(var(--anchor-x) + var(--tooltip-gap) * var(--anchor-sign-x));
-        margin: 0;
-        inline-size: max-content;
-        max-inline-size: min(var(--tooltip-max-width), calc(100vw - var(--tooltip-inset) * 2));
+    /*
+     * Наводимость по WCAG 1.4.13: на открытую подсказку курсор перевести можно,
+     * и она не исчезнет. Только открытую — закрытая обязана оставаться прозрачной
+     * для курсора, иначе перехватит клик по элементу под собой.
+     */
+    .tooltip:popover-open {
+        pointer-events: auto;
+        opacity: 1;
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Высокий контраст                                                          */
-/* -------------------------------------------------------------------------- */
-
-@media (forced-colors: active) {
-    .tooltip {
-        border: 0.0625rem solid CanvasText;
+    @starting-style {
+        .tooltip:popover-open {
+            opacity: 0;
+        }
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Reduced motion                                                            */
-/* -------------------------------------------------------------------------- */
+    /* -------------------------------------------------------------------------- */
+    /*  Привязка к триггеру                                                       */
+    /*                                                                            */
+    /*  Имя якоря приходит из компонента: он же ставит anchor-name на сам триггер. */
+    /*  Вручную, а не через position-anchor: auto, — неявный якорь появляется      */
+    /*  только у поповера, открытого через popovertarget или commandfor, а         */
+    /*  подсказка открывается вызовом showPopover().                               */
+    /* -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-    .tooltip {
-        --tooltip-duration: 0.01ms;
-        transition-duration: 0.01ms;
+    @supports (position-area: block-start) {
+        .tooltip {
+            /* fixed, а не absolute: причина описана в Popover. */
+            position: fixed;
+            position-anchor: var(--tooltip-anchor);
+            position-area: var(--tooltip-area);
+            position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+
+            margin: 0;
+            margin-block: var(--tooltip-margin-block);
+            margin-inline: var(--tooltip-margin-inline);
+
+            /* Подсказка короткая по определению: шире 16rem это уже не подсказка.
+               Вычитание зазора и отступа не даёт ей прилипнуть к краю экрана. */
+            inline-size: max-content;
+            max-inline-size: min(var(--tooltip-max-width), calc(100% - var(--tooltip-gap) - var(--tooltip-inset)));
+
+            transform-origin: var(--tooltip-origin);
+        }
+    }
+
+    /* Без anchor positioning координаты приносит Popover.fallback.ts. */
+    @supports not (position-area: block-start) {
+        .tooltip {
+            position: fixed;
+            inset: auto;
+            top: calc(var(--anchor-y) + var(--tooltip-gap) * var(--anchor-sign-y));
+            left: calc(var(--anchor-x) + var(--tooltip-gap) * var(--anchor-sign-x));
+            margin: 0;
+            inline-size: max-content;
+            max-inline-size: min(var(--tooltip-max-width), calc(100vw - var(--tooltip-inset) * 2));
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Высокий контраст                                                          */
+    /* -------------------------------------------------------------------------- */
+
+    @media (forced-colors: active) {
+        .tooltip {
+            border: 0.0625rem solid CanvasText;
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Reduced motion                                                            */
+    /* -------------------------------------------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+        .tooltip {
+            --tooltip-duration: 0.01ms;
+            transition-duration: 0.01ms;
+        }
     }
 }

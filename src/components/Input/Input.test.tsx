@@ -461,3 +461,29 @@ describe('Input: повторный клик по коробке не роняе
         expect(event.defaultPrevented).toBe(false);
     });
 });
+
+describe('Input: внешний ref', () => {
+    /*
+     * Внутренний ref нужен компоненту для каретки, но чужой терять нельзя:
+     * к полю ведут фокус при ошибке формы и измеряют снаружи. Раньше
+     * ref={input} стоял после {...props} и перекрывал пользовательский.
+     */
+    it('объектный ref доходит до самого <input>', () => {
+        const ref = {current: null as HTMLInputElement | null};
+
+        render(<Input label="Имя" ref={ref}/>);
+
+        expect(ref.current).toBe(screen.getByRole('textbox'));
+    });
+
+    it('ref-коллбэк получает узел и его можно сфокусировать', () => {
+        let node: HTMLInputElement | null = null;
+
+        render(<Input label="Имя" ref={element => { node = element }}/>);
+
+        expect(node).toBe(screen.getByRole('textbox'));
+
+        node!.focus();
+        expect(screen.getByRole('textbox')).toHaveFocus();
+    });
+});

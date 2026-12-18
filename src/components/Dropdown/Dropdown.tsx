@@ -81,8 +81,11 @@
  *      фокус внутрь при открытии; стрелки и Home/End; закрытие по Tab
  *      и после выбора пункта.
  *
- *  Состояния React нет вовсе: открытость живёт в браузере, фокус — в DOM.
- *  Открытие, закрытие и навигация не вызывают ни одной перерисовки.
+ *  В режиме mount="eager" (по умолчанию) состояния React нет вовсе:
+ *  открытость живёт в браузере, фокус — в DOM, а открытие, закрытие
+ *  и навигация не вызывают ни одной перерисовки. Ленивый монтаж пунктов
+ *  (mount="lazy"/"open") заводит одно состояние и слушатель toggle —
+ *  плата за то, чтобы сотни пунктов не висели в разметке закрытого меню.
  */
 
 /* --- Клавиатура ----------------------------------------------------------- */
@@ -106,11 +109,12 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import {cloneElement, Fragment, useId, useRef, type KeyboardEvent, type MouseEvent, type ToggleEvent} from 'react';
+import {cloneElement, Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ToggleEvent} from 'react';
 import {Button} from '../Button/Button.tsx';
 import {Popover} from '../Popover/Popover.tsx';
 import {Scroll} from '../Scroll/Scroll.tsx';
 import type {DropdownItem, DropdownProps} from './Dropdown.interface.ts';
+import {useMountGate} from '../../hooks/useMountGate.ts';
 import styles from './Dropdown.module.css';
 
 const ITEM_SELECTOR = '[role="menuitem"]';
@@ -122,6 +126,7 @@ function Dropdown({
                       children,
                       placement = 'block-end',
                       id,
+                      mount = 'eager',
                       className = '',
                       onKeyDown,
                       onToggle,
@@ -138,6 +143,19 @@ function Dropdown({
     const popupRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const openedByKeyboard = useRef(true);
+    /* Открыли клавиатурой, но пункты ещё не смонтированы (lazy/open):
+       фокус на первый пункт откладывается до их появления. */
+    const needFocus = useRef(false);
+
+    /*
+     * Открытость нужна только ленивому монтажу. В eager (по умолчанию)
+     * setOpen не зовётся вовсе — открытие и навигация по-прежнему проходят
+     * без единой перерисовки, а пункты рисуются всегда.
+     */
+    const [open, setOpen] = useState(false);
+    /* Пункты меню: eager — всегда, lazy/open — лениво. Сам menu (роль, id
+       для aria-controls, прокрутка) остаётся на месте в любом режиме. */
+    const show = useMountGate(mount, open, popupRef);
 
     const menuId = id ?? generatedId;
     const listId = `${menuId}-list`;
@@ -150,6 +168,19 @@ function Dropdown({
         onClick: handleTriggerClick,
     } as const;
     const classes = [styles.menu, className].filter(Boolean).join(' ');
+
+    /*
+     * Отложенный фокус на первый пункт для ленивого монтажа: при открытии
+     * пункты появляются только со следующей отрисовкой. Эффект идёт после
+     * коммита, когда они уже в DOM. В eager фокус встаёт ещё в handleToggle,
+     * сюда дело не доходит.
+     */
+    useLayoutEffect(() => {
+        if (open && needFocus.current && focusInto()) needFocus.current = false;
+        /* focusInto читает только refs и DOM и берётся из свежего замыкания:
+           в зависимостях ему делать нечего. */
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, show]);
 
     return (
         <>
@@ -193,7 +224,7 @@ function Dropdown({
                     className={styles.list}
                     onKeyDown={handleMenuKeyDown}
                 >
-                    {items.map(renderItem)}
+                    {show && items.map(renderItem)}
                 </Scroll>
             </Popover>
         </>
@@ -251,10 +282,35 @@ function Dropdown({
 
     function handleToggle(event: ToggleEvent<HTMLDivElement>) {
         onToggle?.(event);
+        /* Открытость нужна только ленивому монтажу: в eager не трогаем,
+           чтобы не вызывать перерисовку на каждое открытие. */
+        if (mount !== 'eager') setOpen(event.newState === 'open');
         if (event.newState !== 'open') return;
 
-        const target = openedByKeyboard.current ? menuItems()[0] : menuRef.current;
-        target?.focus();
+        if (!focusInto()) needFocus.current = true;
+    }
+
+    /*
+     * Фокус внутрь меню при открытии. Клавиатурой — на первый пункт, мышью —
+     * на само меню (его не подсвечивает ни один пункт). Возвращает, удалось
+     * ли: при ленивом монтаже пунктов ещё нет, и фокус на первый пункт
+     * откладывается. Контейнер меню есть всегда, поэтому ветка мыши
+     * не ждёт ничего.
+     */
+    function focusInto() {
+        if (!openedByKeyboard.current) {
+            menuRef.current?.focus();
+
+            return true;
+        }
+
+        const first = menuItems()[0];
+
+        if (first === undefined) return false;
+
+        first.focus();
+
+        return true;
     }
 
     function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {

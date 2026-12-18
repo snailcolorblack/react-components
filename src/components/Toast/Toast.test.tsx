@@ -78,7 +78,7 @@ describe('Toast: очередь', () => {
          * и существует ради озвучки, потому что одним цветом вариант
          * показывать нельзя. В текст плашки оно попадает, в вид — нет.
          */
-        expect(plates().map(plate => plate.textContent?.replace('×', '').replace('Ошибка. ', '')))
+        expect(plates().map(plate => plate.textContent?.replace('×', '').replace('Ошибка.', '')))
             .toEqual(['Первая ошибка', 'Вторая ошибка', 'Третья ошибка', 'Четвёртая ошибка']);
     });
 

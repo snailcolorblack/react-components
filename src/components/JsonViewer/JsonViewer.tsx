@@ -41,7 +41,7 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import {useId, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import type {JsonValue, JsonViewerProps} from './JsonViewer.interface.ts';
 import styles from './JsonViewer.module.css';
 
@@ -66,9 +66,14 @@ function JsonViewer({
     const [depth, setDepth] = useState(defaultDepth);
     const [generation, setGeneration] = useState(0);
     const [copied, setCopied] = useState(false);
+    /* Таймер сброса «Скопировано». В ref, чтобы повторный клик не плодил
+       параллельные отсчёты, а размонтирование — не оставляло висящий setState. */
+    const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const id = useId();
 
     const classes = [styles.viewer, className].filter(Boolean).join(' ');
+
+    useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
     return (
         <div {...props} className={classes}>
@@ -114,7 +119,8 @@ function JsonViewer({
         try {
             await navigator.clipboard.writeText(JSON.stringify(value, null, 4));
             setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
+            clearTimeout(copiedTimer.current);
+            copiedTimer.current = setTimeout(() => setCopied(false), 1500);
         } catch {
             /* Буфер может быть запрещён настройками или недоступен вне
                защищённого соединения. Сказать об этом нечего — кнопка

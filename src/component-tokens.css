@@ -24,6 +24,39 @@
 /*  в theme.css. На неё эти знобики просто ссылаются.                           */
 /* -------------------------------------------------------------------------- */
 
+/* -------------------------------------------------------------------------- */
+/*  Пустые публичные ручки.                                                     */
+/*                                                                            */
+/*  Эти свойства по умолчанию НЕ заданы: компонент читает их с фолбэком на      */
+/*  свой -default — var(--button-border, var(--button-border-default, …)).      */
+/*  Регистрируем их через @property без initial-value (универсальный syntax):   */
+/*  свойство начинает «существовать» (резолвится в редакторе, DevTools и        */
+/*  инструментах), но пока ему не дали значения, оно guaranteed-invalid —       */
+/*  и var() берёт фолбэк, то есть дефолт варианта. Поведение не меняется,       */
+/*  исчезает только «Cannot resolve custom property».                          */
+/*                                                                            */
+/*  inherits: true — чтобы сохранить обычное для кастом-свойств наследование    */
+/*  (незарегистрированные наследуются по умолчанию; псевдоэлементы вроде        */
+/*  ::scroll-button() читают значение с элемента-владельца).                    */
+/*                                                                            */
+/*  @property нельзя вкладывать в @layer, поэтому блок на верхнем уровне.        */
+/*                                                                            */
+/*  Задать значение — в :root, своём классе или style на элементе:             */
+/*      <Button style={{'--button-background': 'var(--blue-color-200)',         */
+/*                      '--button-foreground': 'var(--contrast-color)'}} />     */
+/* -------------------------------------------------------------------------- */
+
+/* Button: цветовая модель — ручка перебивает дефолт любого варианта. */
+@property --button-background { syntax: "*"; inherits: true; }
+@property --button-foreground { syntax: "*"; inherits: true; }
+@property --button-border     { syntax: "*"; inherits: true; }
+
+/* Ставятся из JS инлайном на самом элементе. Не темизируемые, но
+   регистрируются, чтобы резолвились в инструментах. */
+@property --toast-life               { syntax: "*"; inherits: true; }
+@property --scroll-arrow-start-label { syntax: "*"; inherits: true; }
+@property --scroll-arrow-end-label   { syntax: "*"; inherits: true; }
+
 @layer components {
     :root {
         /* --- Accordion --- */

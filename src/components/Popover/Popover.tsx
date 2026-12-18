@@ -89,9 +89,10 @@
  */
 /* -------------------------------------------------------------------------- */
 
-import {useEffect, type CSSProperties} from "react";
-import type {PopoverPlacement, PopoverProps} from "./Popover.interface.ts";
+import {useCallback, useEffect, useRef, useState, type CSSProperties} from "react";
 import {installAnchorFallback} from './Popover.fallback.ts';
+import type {PopoverPlacement, PopoverProps} from "./Popover.interface.ts";
+import {useMountGate} from '../../hooks/useMountGate.ts';
 import styles from './Popover.module.css'
 
 /*
@@ -129,14 +130,33 @@ function Popover({
                      role,
                      placement = 'block-end',
                      anchor,
+                     mount = 'eager',
                      className = '',
                      style,
+                     children,
+                     ref,
                      ...props
                  }: PopoverProps) {
 
-    /* Fallback-позиционирование для движков без anchor positioning.
-       Идемпотентно, на современных браузерах — no-op. */
-    useEffect(installAnchorFallback, []);
+    /*
+     * Свой узел нужен двум веткам ленивого монтажа: слушателю toggle
+     * и useLinger (режим open). Чужой ref прокидывается насквозь, иначе
+     * ссылка снаружи осталась бы пустой.
+     */
+    const nodeRef = useRef<HTMLDivElement>(null);
+    const setNodeRef = useCallback((node: HTMLDivElement | null) => {
+        nodeRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) (ref as {current: HTMLDivElement | null}).current = node;
+    }, [ref]);
+
+    /*
+     * Открытость нужна только ленивому монтажу. При mount="eager" слушатель
+     * не вешается вовсе — состояние остаётся начальным, перерисовок нет,
+     * и обещание «поповером распоряжается браузер» в силе.
+     */
+    const [open, setOpen] = useState(false);
+    const show = useMountGate(mount, open, nodeRef);
 
     const placementStyle = {
         ...style,
@@ -158,16 +178,42 @@ function Popover({
     const kind = role ?? (label !== undefined ? 'group' : undefined);
     const classes = [styles.popover, className].filter(Boolean).join(' ');
 
+    /* Fallback-позиционирование для движков без anchor positioning.
+       Идемпотентно, на современных браузерах — no-op. */
+    useEffect(installAnchorFallback, []);
+
+    /*
+     * Слушатель toggle нужен только ленивому монтажу: при mount="eager"
+     * эффект выходит сразу, ни состояния, ни подписки не появляется.
+     */
+    useEffect(() => {
+        if (mount === 'eager') return;
+
+        const node = nodeRef.current;
+
+        if (node === null) return;
+
+        const sync = () => setOpen(node.matches(':popover-open'));
+
+        sync();
+        node.addEventListener('toggle', sync);
+
+        return () => node.removeEventListener('toggle', sync);
+    }, [mount]);
+
     return (
         <div
             {...props}
+            ref={setNodeRef}
             id={id}
             popover={popover}
             role={kind}
             aria-label={label}
             className={classes}
             style={placementStyle}
-        />
+        >
+            {show && children}
+        </div>
     );
 }
 

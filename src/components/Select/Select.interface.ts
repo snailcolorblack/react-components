@@ -1,5 +1,6 @@
 // Select.interface.ts
 import type {ComponentPropsWithRef, ReactNode} from 'react';
+import type {MountMode} from '../Popover/Popover.interface.ts';
 
 /**
  * Сколько значений можно выбрать.
@@ -192,6 +193,19 @@ interface SelectOwnProps<T> {
      * обязательно — см. {@link SelectMultiProps.countLabel}.
      */
     countLabel?: (count: number) => string
+    /**
+     * Когда рисовать пункты списка. Сам `listbox` (роль, прокрутка, связь
+     * с кнопкой через `aria-controls`) есть всегда — ленивым делается только
+     * наполнение.
+     *
+     * `eager` (по умолчанию) — пункты в разметке всегда.
+     * `lazy` — не рисовать до первого открытия, дальше оставить.
+     * `open` — рисовать только пока открыт (с доживанием анимации закрытия).
+     *
+     * Для длинных списков (сотни пунктов), которые открывают не всегда,
+     * `lazy` убирает узлы из разметки до первого открытия.
+     */
+    mount?: MountMode
 }
 
 /** Пропсы варианта с одним значением. */

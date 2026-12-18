@@ -93,6 +93,7 @@
 
 import {
     useId,
+    useLayoutEffect,
     useRef,
     useState,
     type CSSProperties,
@@ -105,6 +106,7 @@ import {useValidity} from '../Field/Field.validity.ts';
 import {Popover} from '../Popover/Popover.tsx';
 import {Scroll} from '../Scroll/Scroll.tsx';
 import type {SelectAccessor, SelectMultiProps, SelectProps, SelectSingleProps} from './Select.interface.ts';
+import {useMountGate} from '../../hooks/useMountGate.ts';
 import field from '../Field/Field.module.css';
 import styles from './Select.module.css';
 
@@ -148,6 +150,7 @@ function Select<T>({
                        value,
                        defaultValue,
                        onChange,
+                       mount = 'eager',
                        className = '',
                        style,
                        ...props
@@ -168,9 +171,18 @@ function Select<T>({
     /* Набранное для поиска по буквам. Состоянием быть не должно:
        разметку оно не меняет, а перерисовку на каждую букву стоило бы. */
     const searchRef = useRef({text: '', timer: 0});
+    /* Открыли, но пункты ещё не смонтированы (lazy/open): фокус отложен
+       до их появления — см. эффект ниже. */
+    const needFocus = useRef(false);
 
     const id = useId();
     const validity = useValidity(error);
+    /*
+     * Пункты списка: eager — всегда в разметке; lazy/open — лениво. Гейтится
+     * только наполнение, а сам listbox (роль, id для aria-controls, прокрутка)
+     * остаётся на месте всегда.
+     */
+    const show = useMountGate(mount, open, popupRef);
 
     /* Поповер и список — разные элементы: popovertarget указывает
        на первый, aria-controls на второй. */
@@ -186,6 +198,20 @@ function Select<T>({
     const selected = value === undefined ? own : toList(value);
     const chosen = items.filter((item, index) => selected.includes(key(item, index)));
     const classes = [field.group, className].filter(Boolean).join(' ');
+
+    /*
+     * Отложенный фокус для ленивого монтажа: при открытии пункты появляются
+     * только со следующей отрисовкой, и навести фокус прямо в обработчике
+     * toggle не на что. Эффект идёт после коммита, когда пункты уже в DOM.
+     * В eager-режиме фокус успевает встать ещё в handleToggle, и сюда дело
+     * не доходит.
+     */
+    useLayoutEffect(() => {
+        if (open && needFocus.current && focusInitial()) needFocus.current = false;
+        /* focusInitial читает только refs и DOM и берётся из свежего
+           замыкания: в зависимостях ему делать нечего. */
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, show]);
 
     return (
         <div className={classes} style={style}>
@@ -273,7 +299,7 @@ function Select<T>({
                         className={styles.list}
                         onKeyDown={handleListKeyDown}
                     >
-                        {items.map((item, index) => {
+                        {show && items.map((item, index) => {
                             const raw = key(item, index);
                             const off = flag(item, itemDisabled);
 
@@ -404,12 +430,26 @@ function Select<T>({
         if (event.newState !== 'open') return;
 
         /* Открыли — фокус на уже выбранном пункте, а если его нет, на первом.
-           Прокрутку до него делает браузер, а scroll-padding у списка не даёт
-           пункту встать под растушёвкой (замерено: шаг стрелкой оставляет
-           до нижнего края ровно --select-fade). */
+           При ленивом монтаже пунктов ещё нет: тогда фокус откладывается
+           до эффекта, который сработает, когда они появятся. */
+        if (!focusInitial()) needFocus.current = true;
+    }
+
+    /*
+     * Фокус на выбранном пункте, а если его нет — на первом. Возвращает,
+     * удалось ли: пустой список (пункты ещё не смонтированы) — это false,
+     * и фокус откладывается. Прокрутку до пункта делает браузер, а
+     * scroll-padding у списка не даёт пункту встать под растушёвкой.
+     */
+    function focusInitial() {
         const list = options();
+
+        if (list.length === 0) return false;
+
         const current = list.findIndex(option => option.getAttribute('aria-selected') === 'true');
         (list[current] ?? list[0])?.focus();
+
+        return true;
     }
 
     function handleListKeyDown(event: KeyboardEvent<HTMLDivElement>) {

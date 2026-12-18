@@ -38,7 +38,10 @@ const meta = {
     title: 'Формы/Select',
     component: Select,
     args: {label: 'Выберите валюту', items: CURRENCIES, arrowIcon: arrow},
-    argTypes: {variant: {control: 'inline-radio', options: ['single', 'multi']}},
+    argTypes: {
+        variant: {control: 'inline-radio', options: ['single', 'multi']},
+        mount: {control: 'inline-radio', options: ['eager', 'lazy', 'open']},
+    },
     parameters: {
         docs: {description: {component: `Нативного \`<select>\` здесь нет: он стилизуется только через \`appearance: base-select\`,
 то есть пока лишь в Chromium, и даже там закрытое поле рисует выбранный пункт одним
@@ -176,4 +179,18 @@ export const СвояВысотаСписка: Story = {
 /** Своя ошибка: ответ сервера или проверка по другим полям формы. */
 export const СвояОшибка: Story = {
     args: {label: 'Валюта', error: 'Эта валюта сейчас недоступна', defaultValue: 'Евро'},
+};
+
+/**
+ * `mount="lazy"`: полсотни пунктов не висят в разметке закрытого поля —
+ * они появляются при первом открытии (загляните в DevTools: до открытия
+ * внутри `listbox` пусто). Сам `listbox` при этом на месте всегда, поэтому
+ * `aria-controls` у кнопки не указывает в пустоту, а фокус при открытии
+ * встаёт на пункт как обычно.
+ *
+ * Выбор, набор букв и клавиатура работают ровно так же — ленивым делается
+ * только наполнение списка.
+ */
+export const ЛенивыйСписок: Story = {
+    args: {label: 'Валюта', items: MANY, mount: 'lazy'},
 };

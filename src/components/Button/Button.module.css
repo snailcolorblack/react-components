@@ -1,282 +1,284 @@
-.button {
-    /* Настройка: задаётся на самом компоненте, через style или свой класс. */
-
-    /*
-     * Акцент приходит парой: заливка и цвет текста на ней. Раньше подпись
-     * была прибита к светлому --font-color, и на любом ярком акценте
-     * (зелёный, оранжевый, жёлтый) она проваливалась до 2.5:1.
-     * Перебить акцент можно одной строкой:
-     *   <Button style={{'--button-accent': 'var(--purple-color-100)',
-     *                   '--button-accent-contrast': 'var(--contrast-color)'}} />
-     */
-    /* Тот же тон, поднятый по светлоте: им пишут по тёмному фону, где сама
-       заливка была бы слишком тёмной для текста. */
-
-
-
-
-
-    display: inline-grid;
-    grid-template-areas: "content";
-    place-items: center;
-
-    padding: var(--button-padding);
-    /* currentColor — финальный фолбэк: без theme.css (цветов нет) кнопка всё
-       равно видна рамкой по цвету текста. INLINE снимает рамку своим border: 0. */
-    border: var(--border-width, 0.0625rem) solid var(--button-border, var(--button-border-default, currentColor));
-    border-radius: var(--button-radius);
-    cursor: pointer;
-    font: inherit;
-    /* Для as="a": у ссылки своё подчёркивание и свой цвет по умолчанию,
-       и в кнопочном оформлении они лишние. */
-    text-decoration: none;
-    text-align: center;
-    color: var(--button-foreground, var(--button-foreground-default));
-    background-color: var(--button-background, var(--button-background-default));
-    transition:
-            background-color 0.2s var(--ease-in-out),
-            border-color     0.2s var(--ease-in-out),
-            color            0.2s var(--ease-in-out),
-            scale            var(--button-press-duration) var(--ease-out);
-
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Варианты                                                                  */
-/* -------------------------------------------------------------------------- */
-
-/*
- * Заливка акцентом, подпись — парный к нему тёмный цвет.
- *
- * Здесь была настоящая дыра, а не описка в комментарии: стояло
- * --button-foreground: var(--contrast-color), то есть белым по зелёному.
- * Замерено в Chromium: rgb(255,255,255) на rgb(0,189,94) — 2.49:1,
- * то самое значение, которое шапка файла объявляет исправленным.
- * С парным цветом получается 7.00:1 (замерено там же).
- */
-/*
- * DEFAULT не переопределяет цвета здесь — они базовые (component-tokens.css),
- * чтобы --button-background/-foreground/-border перебивались напрямую из
- * :root/.класса/style. Класс оставлен пустым как якорь варианта.
- */
-.default {
-}
-
-/* Белая заливка, тёмная подпись: 17.40:1 (замерено). */
-.contrast {
-    --button-background-default: var(--contrast-color);
-    --button-foreground-default: var(--contrast-color-500);
-    --button-border-default: var(--contrast-color);
-    --button-ring: var(--contrast-color);
-}
-
-/* Подпись акцентом по странице: 8.97:1 (замерено). Рамка currentColor — тот же цвет,
-   значит граница кнопки видна ровно настолько же, насколько её текст. */
-.outline {
-    --button-background-default: transparent;
-    --button-foreground-default: var(--button-accent-text);
-    --button-border-default: currentColor;
-}
-
-/*
- * Кнопка как текст: ни заливки, ни рамки, ни отступов — только подпись,
- * которая встаёт в строку наравне с соседними словами. Подпись тем же
- * акцентом, что у OUTLINE, и по тому же фону: 8.97:1 (замерено).
- *
- * Здесь везде явные значения, а не unset, и это не вкусовщина. Пользовательские
- * свойства наследуются, поэтому unset для них означает inherit; наследовать
- * нечего, значение становится «гарантированно невалидным», и var() без
- * запасного варианта роняет всё объявление целиком — свойство берёт
- * начальное значение.
- *
- * Для фона, рамки и отступов это случайно совпало с задуманным: transparent,
- * none и 0. А для --button-ring совпало с катастрофой: объявление
- * outline: 2px solid var(--button-ring) отваливалось вместе с outline-style,
- * и фокусное кольцо пропадало насовсем. Замерено — outline-style: none,
- * outline-width: 0px, тогда как у OUTLINE в том же состоянии solid 2px.
- * Клавиатурный пользователь переставал видеть, где находится.
- *
- * Поэтому кольцо здесь не переопределяется вовсе и достаётся от .button.
- */
-.inline {
-    --button-background-default: transparent;
-    --button-foreground-default: var(--button-accent-text);
-    --button-border-default: transparent;
-    --button-padding: 0;
-    /* Сжатие при нажатии рассчитано на коробку. Текст посреди строки
-       от него дёргается, поэтому у inline состояние передаёт только цвет. */
-    --button-press-scale: 1;
-
-    /*
-     * Ширину рамки приходится снимать отдельно: прозрачная рамка невидима,
-     * но место занимает. Замерено — с ней строка абзаца распухала с 19px
-     * до 21px, то есть кнопка раздвигала текст, в который её поставили.
-     */
-    border: 0;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Размеры                                                                   */
-/* -------------------------------------------------------------------------- */
-
-.full {
-    inline-size: 100%;
-}
-
-.fill {
-    inline-size: fit-content;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Состояния                                                                 */
-/* -------------------------------------------------------------------------- */
-
-.button[data-state="active"],
-.button:global(.active) {
-    --button-background-default: var(--button-accent);
-    --button-foreground-default: var(--button-accent-contrast);
-    --button-border-default: var(--button-accent);
-}
-
-/* У inline коробки нет, и активное состояние не должно её рисовать:
-   меняется только цвет подписи. */
-.inline[data-state="active"],
-.inline:global(.active) {
-    --button-background-default: transparent;
-    --button-foreground-default: var(--contrast-color);
-    --button-border-default: transparent;
-}
-
-/*
- * Ховер смешивает заливку с цветом её собственной подписи. Направление
- * сдвига поэтому всегда верное: тёмная заливка светлеет, светлая темнеет,
- * и ни один вариант не нужно описывать отдельно.
- */
-@media (hover: hover) and (pointer: fine) {
-    .button:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: color-mix(
-                in oklab,
-                var(--button-background, var(--button-background-default)),
-                var(--button-foreground, var(--button-foreground-default)) var(--button-hover-shift)
-        );
-        border-color: color-mix(
-                in oklab,
-                var(--button-border, var(--button-border-default)),
-                var(--button-foreground, var(--button-foreground-default)) var(--button-hover-shift)
-        );
-    }
-
-    /* У outline смешивать нечего: transparent + 14% текста остаётся почти
-       невидимым. Ему нужна собственная подложка. */
-    .outline:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: var(--contrast-alpha-10);
-        color: var(--contrast-color);
-    }
-
-    /* У inline подложки нет вовсе, и подмешивать не во что: единственный
-       способ отозваться на курсор — сама подпись. Фон возвращается явно,
-       иначе общее правило выше подмешает в прозрачный 14% текста
-       и под подписью проступит плашка. */
-    .inline:hover:not(:disabled):not([aria-disabled="true"]) {
-        --button-foreground-default: var(--contrast-color);
-        background-color: var(--button-background, var(--button-background-default));
-    }
-}
-
-.button:active:not(:disabled):not([aria-disabled="true"]) {
-    --button-press-duration: 0.08s;
-    scale: var(--button-press-scale);
-}
-
-.button:focus-visible {
-    outline: var(--ring-width, 0.125rem) solid var(--button-ring);
-    outline-offset: var(--ring-offset, 0.125rem);
-}
-
-.button:disabled:not([aria-busy="true"]),
-.button[aria-disabled="true"]:not([aria-busy="true"]) {
-    filter: grayscale(1);
-    opacity: 0.7;
-}
-
-.button:disabled,
-.button[aria-disabled="true"] {
-    cursor: not-allowed;
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Загрузка                                                                  */
-/* -------------------------------------------------------------------------- */
-
-.label {
-    grid-area: content;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--base-gap);
-    /* При крупном тексте или разрядке длинное слово не выталкивает кнопку за край. */
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-}
-
-.spinner {
-    grid-area: content;
-    inline-size: 1em;
-    block-size: 1em;
-    border: var(--button-spinner-width) solid currentColor;
-    border-block-start-color: transparent;
-    border-radius: 50%;
-    animation: button-spin var(--button-spin-duration) linear infinite;
-}
-
-/* opacity, а не visibility: скрытый visibility текст выпадает из дерева
-   доступности, и кнопка на время загрузки теряет своё имя. */
-.button[aria-busy="true"] .label {
-    opacity: 0;
-}
-
-@keyframes button-spin {
-    to { rotate: 360deg; }
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Высокий контраст                                                          */
-/* -------------------------------------------------------------------------- */
-
-@media (forced-colors: active) {
+@layer components {
     .button {
-        border-color: ButtonText;
-        color: ButtonText;
-        background-color: ButtonFace;
+        /* Настройка: задаётся на самом компоненте, через style или свой класс. */
+
+        /*
+         * Акцент приходит парой: заливка и цвет текста на ней. Раньше подпись
+         * была прибита к светлому --font-color, и на любом ярком акценте
+         * (зелёный, оранжевый, жёлтый) она проваливалась до 2.5:1.
+         * Перебить акцент можно одной строкой:
+         *   <Button style={{'--button-accent': 'var(--purple-color-100)',
+         *                   '--button-accent-contrast': 'var(--contrast-color)'}} />
+         */
+        /* Тот же тон, поднятый по светлоте: им пишут по тёмному фону, где сама
+           заливка была бы слишком тёмной для текста. */
+
+
+
+
+
+        display: inline-grid;
+        grid-template-areas: "content";
+        place-items: center;
+
+        padding: var(--button-padding);
+        /* currentColor — финальный фолбэк: без theme.css (цветов нет) кнопка всё
+           равно видна рамкой по цвету текста. INLINE снимает рамку своим border: 0. */
+        border: var(--border-width, 0.0625rem) solid var(--button-border, var(--button-border-default, currentColor));
+        border-radius: var(--button-radius);
+        cursor: pointer;
+        font: inherit;
+        /* Для as="a": у ссылки своё подчёркивание и свой цвет по умолчанию,
+           и в кнопочном оформлении они лишние. */
+        text-decoration: none;
+        text-align: center;
+        color: var(--button-foreground, var(--button-foreground-default));
+        background-color: var(--button-background, var(--button-background-default));
+        transition:
+                background-color 0.2s var(--ease-in-out),
+                border-color     0.2s var(--ease-in-out),
+                color            0.2s var(--ease-in-out),
+                scale            var(--button-press-duration) var(--ease-out);
+
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Варианты                                                                  */
+    /* -------------------------------------------------------------------------- */
+
+    /*
+     * Заливка акцентом, подпись — парный к нему тёмный цвет.
+     *
+     * Здесь была настоящая дыра, а не описка в комментарии: стояло
+     * --button-foreground: var(--contrast-color), то есть белым по зелёному.
+     * Замерено в Chromium: rgb(255,255,255) на rgb(0,189,94) — 2.49:1,
+     * то самое значение, которое шапка файла объявляет исправленным.
+     * С парным цветом получается 7.00:1 (замерено там же).
+     */
+    /*
+     * DEFAULT не переопределяет цвета здесь — они базовые (component-tokens.css),
+     * чтобы --button-background/-foreground/-border перебивались напрямую из
+     * :root/.класса/style. Класс оставлен пустым как якорь варианта.
+     */
+    .default {
+    }
+
+    /* Белая заливка, тёмная подпись: 17.40:1 (замерено). */
+    .contrast {
+        --button-background-default: var(--contrast-color);
+        --button-foreground-default: var(--contrast-color-500);
+        --button-border-default: var(--contrast-color);
+        --button-ring: var(--contrast-color);
+    }
+
+    /* Подпись акцентом по странице: 8.97:1 (замерено). Рамка currentColor — тот же цвет,
+       значит граница кнопки видна ровно настолько же, насколько её текст. */
+    .outline {
+        --button-background-default: transparent;
+        --button-foreground-default: var(--button-accent-text);
+        --button-border-default: currentColor;
+    }
+
+    /*
+     * Кнопка как текст: ни заливки, ни рамки, ни отступов — только подпись,
+     * которая встаёт в строку наравне с соседними словами. Подпись тем же
+     * акцентом, что у OUTLINE, и по тому же фону: 8.97:1 (замерено).
+     *
+     * Здесь везде явные значения, а не unset, и это не вкусовщина. Пользовательские
+     * свойства наследуются, поэтому unset для них означает inherit; наследовать
+     * нечего, значение становится «гарантированно невалидным», и var() без
+     * запасного варианта роняет всё объявление целиком — свойство берёт
+     * начальное значение.
+     *
+     * Для фона, рамки и отступов это случайно совпало с задуманным: transparent,
+     * none и 0. А для --button-ring совпало с катастрофой: объявление
+     * outline: 2px solid var(--button-ring) отваливалось вместе с outline-style,
+     * и фокусное кольцо пропадало насовсем. Замерено — outline-style: none,
+     * outline-width: 0px, тогда как у OUTLINE в том же состоянии solid 2px.
+     * Клавиатурный пользователь переставал видеть, где находится.
+     *
+     * Поэтому кольцо здесь не переопределяется вовсе и достаётся от .button.
+     */
+    .inline {
+        --button-background-default: transparent;
+        --button-foreground-default: var(--button-accent-text);
+        --button-border-default: transparent;
+        --button-padding: 0;
+        /* Сжатие при нажатии рассчитано на коробку. Текст посреди строки
+           от него дёргается, поэтому у inline состояние передаёт только цвет. */
+        --button-press-scale: 1;
+
+        /*
+         * Ширину рамки приходится снимать отдельно: прозрачная рамка невидима,
+         * но место занимает. Замерено — с ней строка абзаца распухала с 19px
+         * до 21px, то есть кнопка раздвигала текст, в который её поставили.
+         */
+        border: 0;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Размеры                                                                   */
+    /* -------------------------------------------------------------------------- */
+
+    .full {
+        inline-size: 100%;
+    }
+
+    .fill {
+        inline-size: fit-content;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Состояния                                                                 */
+    /* -------------------------------------------------------------------------- */
 
     .button[data-state="active"],
     .button:global(.active) {
-        border-color: Highlight;
-        color: HighlightText;
-        background-color: Highlight;
+        --button-background-default: var(--button-accent);
+        --button-foreground-default: var(--button-accent-contrast);
+        --button-border-default: var(--button-accent);
     }
 
-    .button:focus-visible {
-        outline-color: Highlight;
+    /* У inline коробки нет, и активное состояние не должно её рисовать:
+       меняется только цвет подписи. */
+    .inline[data-state="active"],
+    .inline:global(.active) {
+        --button-background-default: transparent;
+        --button-foreground-default: var(--contrast-color);
+        --button-border-default: transparent;
     }
-}
 
-/* -------------------------------------------------------------------------- */
-/*  Reduced motion                                                            */
-/* -------------------------------------------------------------------------- */
+    /*
+     * Ховер смешивает заливку с цветом её собственной подписи. Направление
+     * сдвига поэтому всегда верное: тёмная заливка светлеет, светлая темнеет,
+     * и ни один вариант не нужно описывать отдельно.
+     */
+    @media (hover: hover) and (pointer: fine) {
+        .button:hover:not(:disabled):not([aria-disabled="true"]) {
+            background-color: color-mix(
+                    in oklab,
+                    var(--button-background, var(--button-background-default)),
+                    var(--button-foreground, var(--button-foreground-default)) var(--button-hover-shift)
+            );
+            border-color: color-mix(
+                    in oklab,
+                    var(--button-border, var(--button-border-default)),
+                    var(--button-foreground, var(--button-foreground-default)) var(--button-hover-shift)
+            );
+        }
 
-@media (prefers-reduced-motion: reduce) {
-    .button {
-        transition-duration: 0.01ms;
+        /* У outline смешивать нечего: transparent + 14% текста остаётся почти
+           невидимым. Ему нужна собственная подложка. */
+        .outline:hover:not(:disabled):not([aria-disabled="true"]) {
+            background-color: var(--contrast-alpha-10);
+            color: var(--contrast-color);
+        }
+
+        /* У inline подложки нет вовсе, и подмешивать не во что: единственный
+           способ отозваться на курсор — сама подпись. Фон возвращается явно,
+           иначе общее правило выше подмешает в прозрачный 14% текста
+           и под подписью проступит плашка. */
+        .inline:hover:not(:disabled):not([aria-disabled="true"]) {
+            --button-foreground-default: var(--contrast-color);
+            background-color: var(--button-background, var(--button-background-default));
+        }
     }
 
     .button:active:not(:disabled):not([aria-disabled="true"]) {
-        --button-press-scale: 1;
+        --button-press-duration: 0.08s;
+        scale: var(--button-press-scale);
+    }
+
+    .button:focus-visible {
+        outline: var(--ring-width, 0.125rem) solid var(--button-ring);
+        outline-offset: var(--ring-offset, 0.125rem);
+    }
+
+    .button:disabled:not([aria-busy="true"]),
+    .button[aria-disabled="true"]:not([aria-busy="true"]) {
+        filter: grayscale(1);
+        opacity: 0.7;
+    }
+
+    .button:disabled,
+    .button[aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Загрузка                                                                  */
+    /* -------------------------------------------------------------------------- */
+
+    .label {
+        grid-area: content;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--base-gap);
+        /* При крупном тексте или разрядке длинное слово не выталкивает кнопку за край. */
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
     }
 
     .spinner {
-        animation-duration: 2s;
+        grid-area: content;
+        inline-size: 1em;
+        block-size: 1em;
+        border: var(--button-spinner-width) solid currentColor;
+        border-block-start-color: transparent;
+        border-radius: 50%;
+        animation: button-spin var(--button-spin-duration) linear infinite;
+    }
+
+    /* opacity, а не visibility: скрытый visibility текст выпадает из дерева
+       доступности, и кнопка на время загрузки теряет своё имя. */
+    .button[aria-busy="true"] .label {
+        opacity: 0;
+    }
+
+    @keyframes button-spin {
+        to { rotate: 360deg; }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Высокий контраст                                                          */
+    /* -------------------------------------------------------------------------- */
+
+    @media (forced-colors: active) {
+        .button {
+            border-color: ButtonText;
+            color: ButtonText;
+            background-color: ButtonFace;
+        }
+
+        .button[data-state="active"],
+        .button:global(.active) {
+            border-color: Highlight;
+            color: HighlightText;
+            background-color: Highlight;
+        }
+
+        .button:focus-visible {
+            outline-color: Highlight;
+        }
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*  Reduced motion                                                            */
+    /* -------------------------------------------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+        .button {
+            transition-duration: 0.01ms;
+        }
+
+        .button:active:not(:disabled):not([aria-disabled="true"]) {
+            --button-press-scale: 1;
+        }
+
+        .spinner {
+            animation-duration: 2s;
+        }
     }
 }

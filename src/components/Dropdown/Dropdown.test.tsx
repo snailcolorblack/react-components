@@ -341,3 +341,36 @@ describe('Dropdown', () => {
         error.mockRestore();
     });
 });
+
+describe('Dropdown: ленивый монтаж пунктов', () => {
+    function open(mount: 'lazy' | 'open') {
+        const user = userEvent.setup();
+        render(<Dropdown id="m" trigger="Действия" items={ITEMS} mount={mount}/>);
+
+        return {user, trigger: screen.getByRole('button', {name: 'Действия'})};
+    }
+
+    it('lazy — пунктов нет до открытия, меню при этом на месте', async () => {
+        const {user, trigger} = open('lazy');
+
+        expect(screen.getByRole('menu', {hidden: true})).toBeInTheDocument();
+        expect(screen.queryAllByRole('menuitem', {hidden: true})).toHaveLength(0);
+
+        await user.click(trigger);
+        expect(screen.getAllByRole('menuitem')).toHaveLength(ITEMS.length);
+    });
+
+    it('lazy — клавиатурное открытие ставит фокус на первый пункт после его появления', async () => {
+        const {user, trigger} = open('lazy');
+
+        trigger.focus();
+        await user.keyboard('{Enter}');
+        /* Пункт смонтирован только после toggle, фокус наводит useLayoutEffect. */
+        expect(screen.getByRole('menuitem', {name: 'Копировать'})).toHaveFocus();
+    });
+
+    it('eager (по умолчанию) — пункты в разметке сразу', () => {
+        render(<Dropdown id="m" trigger="Действия" items={ITEMS}/>);
+        expect(screen.getAllByRole('menuitem', {hidden: true})).toHaveLength(ITEMS.length);
+    });
+});
